@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
     <head>
@@ -14,7 +14,7 @@
             <a href="index.html" class="logo">🏆 Sports<span>Hub</span></a>
 
             <nav class="nav-links">
-                <a href="index.html">Dashboard</a>
+                <a href="index.html" class="active">Dashboard</a>
                 <a href="teams.html">Teams</a>
                 <a href="groups.html">Groups</a>
                 <a href="matches.html">Matches</a>
@@ -50,21 +50,21 @@
                 <article class="stat-card">
                     <div class="stat-icon">👥</div>
                     <p class="stat-label">Total Teams</p>
-                    <h2>—</h2>
+                    <h2 id="totalTeams">—</h2>
                     <p class="stat-description">Registered teams</p>
                 </article>
 
                 <article class="stat-card">
                     <div class="stat-icon">🗂️</div>
                     <p class="stat-label">Total Groups</p>
-                    <h2>—</h2>
+                    <h2 id="totalGroups">—</h2>
                     <p class="stat-description">Tournament groups</p>
                 </article>
 
                 <article class="stat-card">
                     <div class="stat-icon">⚽</div>
                     <p class="stat-label">Total Matches</p>
-                    <h2>—</h2>
+                    <h2 id="totalMatches">—</h2>
                     <p class="stat-description">Scheduled matches</p>
                 </article>
 
@@ -114,12 +114,158 @@
                 </div>
             </section>
 
+            <section class="form-card">
+                <h2>Create a New Tournament</h2>
+                <p style="color: var(--muted); margin: 6px 0 18px;">
+                    Add a tournament to MySQL so teams, groups, and matches can be linked to it.
+                </p>
+
+                <form id="tournamentForm">
+                    <div class="form-group">
+                        <label for="tournamentName">Tournament Name</label>
+                        <input id="tournamentName" type="text" placeholder="e.g. Winter Football Cup 2026" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tournamentSport">Sport</label>
+                        <select id="tournamentSport" required>
+                            <option value="">Select a sport</option>
+                            <option>Football</option>
+                            <option>Cricket</option>
+                            <option>Basketball</option>
+                            <option>Volleyball</option>
+                            <option>Badminton</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tournamentFormat">Format</label>
+                        <select id="tournamentFormat">
+                            <option value="both">Both (Group + Knockout)</option>
+                            <option value="round_robin">Round Robin</option>
+                            <option value="knockout">Knockout</option>
+                        </select>
+                    </div>
+
+                    <button type="submit">Create Tournament</button>
+                    <p id="tournamentMessage" role="status" style="margin-top: 12px; font-weight: bold;"></p>
+                </form>
+            </section>
+
+            <section class="content-card">
+                <h2>Tournaments Overview</h2>
+                <div class="table-container" style="margin-top: 15px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tournament</th>
+                                <th>Sport</th>
+                                <th>Format</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tournamentList">
+                            <tr>
+                                <td colspan="5">Loading tournaments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
         </main>
 
         <footer class="footer">
             <p>SportsHub | Sports Tournament Organizer</p>
             <p>Organize. Compete. Celebrate.</p>
         </footer>
+
+        <script src="js/api.js"></script>
+        <script>
+            (function () {
+                const totalTeamsEl = document.getElementById("totalTeams");
+                const totalGroupsEl = document.getElementById("totalGroups");
+                const totalMatchesEl = document.getElementById("totalMatches");
+                const tournamentList = document.getElementById("tournamentList");
+                const tournamentForm = document.getElementById("tournamentForm");
+                const tournamentMessage = document.getElementById("tournamentMessage");
+
+                function showMessage(text, isError = false) {
+                    tournamentMessage.textContent = text;
+                    tournamentMessage.style.color = isError ? "#b42318" : "#167544";
+                }
+
+                async function loadDashboard() {
+                    try {
+                        const [teams, groups, matches, tournaments] = await Promise.all([
+                            API.getTeams(),
+                            API.getAllGroups(),
+                            API.getAllMatches(),
+                            API.getTournaments()
+                        ]);
+
+                        totalTeamsEl.textContent = Array.isArray(teams) ? teams.length : 0;
+                        totalGroupsEl.textContent = Array.isArray(groups) ? groups.length : 0;
+                        totalMatchesEl.textContent = Array.isArray(matches) ? matches.length : 0;
+
+                        renderTournaments(Array.isArray(tournaments) ? tournaments : []);
+                    } catch (error) {
+                        totalTeamsEl.textContent = "!";
+                        totalGroupsEl.textContent = "!";
+                        totalMatchesEl.textContent = "!";
+                        tournamentList.replaceChildren();
+                        const row = tournamentList.insertRow();
+                        const cell = row.insertCell();
+                        cell.colSpan = 5;
+                        cell.textContent = error.message;
+                    }
+                }
+
+                function renderTournaments(tournaments) {
+                    tournamentList.replaceChildren();
+
+                    if (tournaments.length === 0) {
+                        const row = tournamentList.insertRow();
+                        const cell = row.insertCell();
+                        cell.colSpan = 5;
+                        cell.textContent = "No tournaments created yet.";
+                        return;
+                    }
+
+                    tournaments.forEach((t, index) => {
+                        const row = tournamentList.insertRow();
+                        [index + 1, t.name, t.sport, t.format, t.status].forEach(val => {
+                            row.insertCell().textContent = val;
+                        });
+                    });
+                }
+
+                tournamentForm.addEventListener("submit", async (event) => {
+                    event.preventDefault();
+
+                    const name = document.getElementById("tournamentName").value.trim();
+                    const sport = document.getElementById("tournamentSport").value;
+                    const format = document.getElementById("tournamentFormat").value;
+
+                    if (!name || !sport) {
+                        showMessage("Please enter tournament name and sport.", true);
+                        return;
+                    }
+
+                    try {
+                        await API.createTournament({ name, sport, format, status: "upcoming" });
+                        tournamentForm.reset();
+                        showMessage("Tournament created successfully!");
+                        await loadDashboard();
+                    } catch (error) {
+                        showMessage(error.message, true);
+                    }
+                });
+
+                loadDashboard();
+            })();
+        </script>
 
     </body>
 </html>

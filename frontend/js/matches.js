@@ -1,4 +1,4 @@
-﻿
+
 (function () {
     "use strict";
 
@@ -191,14 +191,19 @@
             const result = await API.generateRoundRobin(tournamentId);
             await loadTournamentData();
 
-            say(
-                `Created ${result.created_count} matches. ` +
-                `Existing fixtures skipped: ${result.skipped_existing_count}.`
-            );
+            const createdCount = result?.created_count ?? result?.created ?? 0;
+            const skippedText = result?.skipped_existing_count !== undefined
+                ? ` Existing fixtures skipped: ${result.skipped_existing_count}.`
+                : "";
+
+            say(`Created ${createdCount} matches.${skippedText}`);
         } catch (error) {
             say(error.message, true);
-        } finally {
-            generateButton.disabled = false;
+            const tournament = tournaments.find(
+                item => Number(item.id) === tournamentId
+            );
+            generateButton.disabled = !tournament ||
+                !["round_robin", "both"].includes(tournament.format);
         }
     });
 

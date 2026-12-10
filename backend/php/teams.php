@@ -48,6 +48,16 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
 
+    if (isset($data['action']) && $data['action'] === 'delete') {
+        $id = $data['id'] ?? $_GET['id'] ?? null;
+        if (!$id) {
+            sendResponse('error', 'Team ID required', null, 400);
+        }
+        $stmt = $pdo->prepare("DELETE FROM teams WHERE id = ?");
+        $stmt->execute([$id]);
+        sendResponse('success', 'Team deleted');
+    }
+
     $name = trim($data['name'] ?? '');
     $sport = trim($data['sport'] ?? '');
     $tournamentId = $data['tournament_id'] ?? null;

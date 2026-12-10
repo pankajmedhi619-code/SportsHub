@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 header("Content-Type: application/json; charset=UTF-8");
 
 require_once "db.php";
@@ -26,12 +26,46 @@ function getJsonInput()
 }
 
 try {
-    // GET: Fetch matches for a tournament
+    // GET: Fetch matches for a tournament or all matches
     if ($method === "GET") {
-        $tournamentId = $_GET["tournament_id"] ?? null;
+        if (isset($_GET["tournament_id"]) && $_GET["tournament_id"] !== "") {
+            $tournamentId = $_GET["tournament_id"];
 
-        if (!$tournamentId || !is_numeric($tournamentId)) {
-            sendResponse("error", "Tournament ID is required", null, 400);
+            if (!is_numeric($tournamentId)) {
+                sendResponse("error", "Valid Tournament ID is required", null, 400);
+            }
+
+            $sql = "
+                SELECT
+                    m.id,
+                    m.tournament_id,
+                    m.group_id,
+                    g.group_name,
+                    m.team1_id,
+                    t1.name AS team1_name,
+                    m.team2_id,
+                    t2.name AS team2_name,
+                    m.match_date,
+                    m.venue,
+                    m.stage,
+                    m.status,
+                    r.team1_score,
+                    r.team2_score,
+                    r.winner_team_id,
+                    r.outcome
+                FROM matches m
+                JOIN teams t1 ON m.team1_id = t1.id
+                JOIN teams t2 ON m.team2_id = t2.id
+                LEFT JOIN groups g ON m.group_id = g.id
+                LEFT JOIN results r ON m.id = r.match_id
+                WHERE m.tournament_id = ?
+                ORDER BY m.match_date IS NULL, m.match_date, m.id
+            ";
+
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([(int)$tournamentId]);
+
+            sendResponse("success", "Matches fetched successfully", $stmt->fetchAll());
         }
 
         $sql = "
@@ -57,20 +91,63 @@ try {
             JOIN teams t2 ON m.team2_id = t2.id
             LEFT JOIN groups g ON m.group_id = g.id
             LEFT JOIN results r ON m.id = r.match_id
-            WHERE m.tournament_id = ?
-            ORDER BY m.match_date IS NULL, m.match_date, m.id
+            ORDER BY m.id DESC
         ";
 
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([(int)$tournamentId]);
-
+        $stmt = $pdo->query($sql);
         sendResponse("success", "Matches fetched successfully", $stmt->fetchAll());
     }
 
-    // POST: Create or generate matches
+    // POST: Create, update, delete, or generate matches
     if ($method === "POST") {
         $data = getJsonInput();
         $action = $data["action"] ?? "schedule";
+
+        // Update match status or details via POST (for hosts blocking PUT)
+        if ($action === "update" || $action === "update_status") {
+            $matchId = $_GET["id"] ?? $data["id"] ?? null;
+            if (!$matchId || !is_numeric($matchId)) {
+                sendResponse("error", "Match ID is required", null, 400);
+            }
+
+            $allowedFields = ["status", "venue", "match_date", "stage"];
+            $updates = [];
+            $values = [];
+
+            foreach ($allowedFields as $field) {
+                if (array_key_exists($field, $data)) {
+                    if ($field === "status" && !in_array($data[$field], ["scheduled", "ongoing", "completed"], true)) {
+                        sendResponse("error", "Invalid match status", null, 400);
+                    }
+                    $updates[] = "$field = ?";
+                    $values[] = $data[$field];
+                }
+            }
+
+            if (empty($updates)) {
+                sendResponse("error", "No valid fields to update", null, 400);
+            }
+
+            $values[] = (int)$matchId;
+            $sql = "UPDATE matches SET " . implode(", ", $updates) . " WHERE id = ?";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($values);
+
+            sendResponse("success", "Match updated successfully");
+        }
+
+        // Delete match via POST (for hosts blocking DELETE)
+        if ($action === "delete") {
+            $matchId = $_GET["id"] ?? $data["id"] ?? null;
+            if (!$matchId || !is_numeric($matchId)) {
+                sendResponse("error", "Match ID is required", null, 400);
+            }
+
+            $stmt = $pdo->prepare("DELETE FROM matches WHERE id = ?");
+            $stmt->execute([(int)$matchId]);
+
+            sendResponse("success", "Match deleted successfully");
+        }
 
         $tournamentId = $data["tournament_id"] ?? null;
 
@@ -247,7 +324,7 @@ try {
             $groupId,
             $team1,
             $team2,
-            $matchDate ?: null,
+            $matchDate ? str_replace("T", " ", $matchDate) : null,
             $venue ?: null,
             $stage
         ]);

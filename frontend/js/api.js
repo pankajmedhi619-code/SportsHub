@@ -1,4 +1,3 @@
-﻿
 (function (root) {
     // All HTML pages are inside the frontend folder.
     const API_BASE = "../backend/php";
@@ -17,12 +16,13 @@
 
         try {
             response = await fetch(`${API_BASE}/${endpoint}`, {
+                credentials: "same-origin",
                 ...options,
                 headers
             });
         } catch (error) {
             throw new Error(
-                "Cannot connect to the backend. Check that your PHP server is running."
+                "Cannot connect to the backend. Check that your server is running."
             );
         }
 
@@ -32,8 +32,14 @@
         try {
             payload = JSON.parse(responseText);
         } catch {
+            if (responseText.includes("aes.js") || responseText.includes("__test")) {
+                throw new Error(
+                    "Security cookie expired on the server. Please reload the page and try again."
+                );
+            }
+
             throw new Error(
-                `The backend returned invalid JSON (HTTP ${response.status}). Check the PHP endpoint and server configuration.`
+                `The backend returned invalid JSON (HTTP ${response.status}). Check the PHP endpoint and database config.`
             );
         }
 
@@ -53,7 +59,7 @@
         // ------------------------------
 
         getTeams(tournamentId = null) {
-            const query = tournamentId !== null
+            const query = tournamentId !== null && tournamentId !== ""
                 ? `?tournament_id=${encodeURIComponent(tournamentId)}`
                 : "";
 
@@ -72,23 +78,30 @@
                 body: JSON.stringify({
                     name: team.name,
                     sport: team.sport,
-                    ...(team.tournament_id != null
-                        ? { tournament_id: team.tournament_id }
+                    ...(team.tournament_id != null && team.tournament_id !== ""
+                        ? { tournament_id: Number(team.tournament_id) }
                         : {})
                 })
             });
         },
 
         deleteTeam(teamId) {
-            return request(
-                `teams.php?id=${encodeURIComponent(teamId)}`,
-                { method: "DELETE" }
-            );
+            return request("teams.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "delete",
+                    id: Number(teamId)
+                })
+            });
         },
 
         // ------------------------------
         // GROUPS
         // ------------------------------
+
+        getAllGroups() {
+            return request("groups.php");
+        },
 
         getGroups(tournamentId) {
             if (tournamentId === null ||
@@ -132,13 +145,56 @@
             return request("groups.php", {
                 method: "POST",
                 body: JSON.stringify({
-                    tournament_id: tournamentId,
+                    tournament_id: Number(tournamentId),
                     replace: replace,
                     groups: normalizedGroups
                 })
             });
         },
 
+        createGroup(tournamentId, groupName, teamIds = []) {
+            return request("groups.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    tournament_id: Number(tournamentId),
+                    group_name: groupName,
+                    team_ids: teamIds
+                })
+            });
+        },
+
+        addTeamToGroup(tournamentId, groupId, teamId) {
+            return request("groups.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "add_member",
+                    tournament_id: Number(tournamentId),
+                    group_id: Number(groupId),
+                    team_id: Number(teamId)
+                })
+            });
+        },
+
+        removeTeamFromGroup(groupId, teamId) {
+            return request("groups.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "remove_member",
+                    group_id: Number(groupId),
+                    team_id: Number(teamId)
+                })
+            });
+        },
+
+        clearGroups(tournamentId) {
+            return request("groups.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "clear",
+                    tournament_id: Number(tournamentId)
+                })
+            });
+        },
 
         // ------------------------------
         // TOURNAMENTS
@@ -166,20 +222,24 @@
         },
 
         updateTournament(tournamentId, updates) {
-            return request(
-                `tournaments.php?id=${encodeURIComponent(tournamentId)}`,
-                {
-                    method: "PUT",
-                    body: JSON.stringify(updates)
-                }
-            );
+            return request("tournaments.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "update",
+                    id: Number(tournamentId),
+                    ...updates
+                })
+            });
         },
 
         deleteTournament(tournamentId) {
-            return request(
-                `tournaments.php?id=${encodeURIComponent(tournamentId)}`,
-                { method: "DELETE" }
-            );
+            return request("tournaments.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "delete",
+                    id: Number(tournamentId)
+                })
+            });
         },
 
         addTeamToTournament(tournamentId, teamId) {
@@ -187,34 +247,24 @@
                 method: "POST",
                 body: JSON.stringify({
                     action: "add_team",
-                    tournament_id: tournamentId,
-                    team_id: teamId
+                    tournament_id: Number(tournamentId),
+                    team_id: Number(teamId)
                 })
             });
         },
-        
-        // ------------------------------
-        // MATCHES
-        // ------------------------------
 
         // ------------------------------
         // MATCHES
         // ------------------------------
+
+        getAllMatches() {
+            return request("matches.php");
+        },
 
         getMatches(tournamentId) {
             return request(
                 `matches.php?tournament_id=${encodeURIComponent(tournamentId)}`
             );
-        },
-
-        generateRoundRobin(tournamentId) {
-            return request("matches.php", {
-                method: "POST",
-                body: JSON.stringify({
-                    action: "generate_round_robin",
-                    tournament_id: Number(tournamentId)
-                })
-            });
         },
 
         generateRoundRobin(tournamentId) {
@@ -238,13 +288,24 @@
         },
 
         updateMatchStatus(matchId, status) {
-            return request(
-                `matches.php?id=${encodeURIComponent(matchId)}`,
-                {
-                    method: "PUT",
-                    body: JSON.stringify({ status })
-                }
-            );
+            return request("matches.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "update_status",
+                    id: Number(matchId),
+                    status
+                })
+            });
+        },
+
+        deleteMatch(matchId) {
+            return request("matches.php", {
+                method: "POST",
+                body: JSON.stringify({
+                    action: "delete",
+                    id: Number(matchId)
+                })
+            });
         },
 
         // ------------------------------
@@ -267,10 +328,7 @@
                 })
             });
         }
-
     };
-    
-    
 
     // Make API available to other browser scripts and Node.js tests.
     if (typeof module !== "undefined" && module.exports) {

@@ -146,6 +146,71 @@ if ($method === 'POST') {
         ], 201);
     }
 
+    // update group name (POST fallback for hosts blocking PUT)
+    if (isset($data['action']) && $data['action'] === 'update') {
+        $id = $_GET['id'] ?? $data['id'] ?? null;
+        $groupName = trim($data['group_name'] ?? $data['name'] ?? '');
+
+        if (!$id || empty($groupName)) {
+            sendResponse('error', 'Group ID and group_name required', null, 400);
+        }
+
+        $stmt = $pdo->prepare("SELECT * FROM groups WHERE id = ?");
+        $stmt->execute([$id]);
+        $group = $stmt->fetch();
+
+        if (!$group) {
+            sendResponse('error', 'Group not found', null, 404);
+        }
+
+        $check = $pdo->prepare("SELECT id FROM groups WHERE tournament_id = ? AND LOWER(group_name) = LOWER(?) AND id <> ?");
+        $check->execute([$group['tournament_id'], $groupName, $id]);
+        if ($check->fetch()) {
+            sendResponse('error', 'Group name already exists in this tournament', null, 400);
+        }
+
+        $update = $pdo->prepare("UPDATE groups SET group_name = ? WHERE id = ?");
+        $update->execute([$groupName, $id]);
+
+        sendResponse('success', 'Group updated', [
+            'id' => (int)$id,
+            'tournament_id' => (int)$group['tournament_id'],
+            'group_name' => $groupName
+        ]);
+    }
+
+    // remove member (POST fallback for hosts blocking DELETE)
+    if (isset($data['action']) && $data['action'] === 'remove_member') {
+        $groupId = $data['group_id'] ?? $_GET['group_id'] ?? null;
+        $teamId = $data['team_id'] ?? $_GET['team_id'] ?? null;
+
+        if (!$groupId || !$teamId) {
+            sendResponse('error', 'group_id and team_id required', null, 400);
+        }
+
+        $stmt = $pdo->prepare("DELETE FROM group_members WHERE group_id = ? AND team_id = ?");
+        $stmt->execute([$groupId, $teamId]);
+        sendResponse('success', 'Team removed from group');
+    }
+
+    // clear tournament groups or delete single group (POST fallback)
+    if (isset($data['action']) && ($data['action'] === 'clear' || $data['action'] === 'delete')) {
+        if (!empty($data['tournament_id']) && $data['action'] === 'clear') {
+            $stmt = $pdo->prepare("DELETE FROM groups WHERE tournament_id = ?");
+            $stmt->execute([(int)$data['tournament_id']]);
+            sendResponse('success', 'All groups cleared for tournament');
+        }
+
+        $id = $data['id'] ?? $_GET['id'] ?? null;
+        if (!$id) {
+            sendResponse('error', 'Group ID or tournament_id required', null, 400);
+        }
+
+        $stmt = $pdo->prepare("DELETE FROM groups WHERE id = ?");
+        $stmt->execute([$id]);
+        sendResponse('success', 'Group deleted');
+    }
+
     // batch save groups generated from frontend DSU
     if (isset($data['groups']) && is_array($data['groups'])) {
         $tournamentId = $data['tournament_id'] ?? null;
@@ -254,6 +319,21 @@ if ($method === 'POST') {
     $dupCheck->execute([$tournamentId, $groupName]);
     if ($dupCheck->fetch()) {
         sendResponse('error', "A group with name '{$groupName}' already exists in this tournament", null, 400);
+    }
+
+    if (!empty($teamIds) && is_array($teamIds)) {
+        $ttCheck = $pdo->prepare("SELECT id FROM tournament_teams WHERE tournament_id = ? AND team_id = ?");
+        $gmCheck = $pdo->prepare("SELECT group_id FROM group_members WHERE tournament_id = ? AND team_id = ?");
+        foreach ($teamIds as $tid) {
+            $ttCheck->execute([$tournamentId, (int)$tid]);
+            if (!$ttCheck->fetch()) {
+                sendResponse('error', "Team ID {$tid} is not registered in this tournament", null, 400);
+            }
+            $gmCheck->execute([$tournamentId, (int)$tid]);
+            if ($gmCheck->fetch()) {
+                sendResponse('error', 'Team is already assigned to a group in this tournament', null, 400);
+            }
+        }
     }
 
     try {

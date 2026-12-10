@@ -1,4 +1,3 @@
-﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,121 +7,12 @@
     <link rel="stylesheet" href="css/style.css">
 
     <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f4f7fb;
-            color: #172033;
-            line-height: 1.6;
-        }
-
-        .navbar {
-            background: #14213d;
-            color: white;
-            padding: 18px 6%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .logo {
-            color: white;
-            text-decoration: none;
-            font-size: 22px;
-            font-weight: bold;
-        }
-
-        .logo span, .nav-links a.active {
-            color: #39d98a;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
-
-        .nav-links a {
-            color: #d8e0ee;
-            text-decoration: none;
-        }
-
-        .container {
-            width: 88%;
-            max-width: 1100px;
-            margin: 35px auto;
-        }
-
-        .eyebrow {
-            color: #16a765;
-            font-size: 12px;
-            font-weight: bold;
-            letter-spacing: 2px;
-        }
-
-        .page-heading {
-            margin-bottom: 25px;
-        }
-
-        .page-heading h1 {
-            color: #14213d;
-            font-size: 32px;
-            margin: 8px 0;
-        }
-
-        .content-card {
-            background: white;
-            padding: 25px;
-            border: 1px solid #e5eaf1;
-            border-radius: 14px;
-            margin-bottom: 25px;
-            box-shadow: 0 5px 18px rgba(20, 33, 61, 0.04);
-        }
-
-        .table-container {
-            width: 100%;
-            overflow-x: auto;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            background: white;
-        }
-
-        th, td {
-            padding: 13px;
-            border-bottom: 1px solid #e5eaf1;
-            text-align: left;
-        }
-
-        th {
-            background: #edf2f8;
-            color: #14213d;
-        }
-
         input[type="number"] {
-            width: 70px;
+            width: 75px;
             padding: 8px;
             border: 1px solid #d6deea;
             border-radius: 6px;
             box-sizing: border-box;
-        }
-
-        button {
-            background: #14213d;
-            color: white;
-            padding: 9px 13px;
-            border: none;
-            border-radius: 7px;
-            cursor: pointer;
-            margin: 2px;
-        }
-
-        button:hover {
-            background: #1b2d50;
         }
 
         .winner {
@@ -138,29 +28,6 @@
         #message {
             font-weight: bold;
             margin-top: 12px;
-        }
-
-        .footer {
-            background: #14213d;
-            color: #d3ddeb;
-            text-align: center;
-            padding: 22px;
-            font-size: 13px;
-        }
-
-        @media (max-width: 600px) {
-            .container {
-                width: 92%;
-                margin: 22px auto;
-            }
-
-            .navbar {
-                padding: 18px 5%;
-            }
-
-            .content-card {
-                padding: 16px;
-            }
         }
     </style>
 </head>
@@ -182,12 +49,22 @@
         <section class="page-heading">
             <p class="eyebrow">TOURNAMENT MANAGEMENT</p>
             <h1>Match Results</h1>
-            <p>Enter match scores and view winners.</p>
+            <p>Enter match scores and view winners saved in MySQL.</p>
+        </section>
+
+        <section class="form-card">
+            <h2>Select Tournament</h2>
+            <div class="form-group" style="margin-top: 12px; margin-bottom: 0;">
+                <label for="tournamentSelect">Tournament</label>
+                <select id="tournamentSelect">
+                    <option value="">Select tournament</option>
+                </select>
+            </div>
         </section>
 
         <section class="content-card">
             <h2>Record Match Scores</h2>
-            <p style="color:#718096;">
+            <p style="color: var(--muted); margin: 6px 0 18px;">
                 Enter both scores and save the result for each scheduled match.
             </p>
 
@@ -195,7 +72,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>Match</th>
+                            <th>#</th>
                             <th>Team 1</th>
                             <th>Score</th>
                             <th>Team 2</th>
@@ -205,7 +82,7 @@
                     </thead>
                     <tbody id="scoreList">
                         <tr>
-                            <td colspan="6">No matches scheduled yet.</td>
+                            <td colspan="6">Loading matches...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -217,7 +94,7 @@
         <section class="content-card">
             <h2>Completed Match Results</h2>
 
-            <div class="table-container">
+            <div class="table-container" style="margin-top: 15px;">
                 <table>
                     <thead>
                         <tr>
@@ -228,7 +105,7 @@
                     </thead>
                     <tbody id="resultList">
                         <tr>
-                            <td colspan="3">No results recorded yet.</td>
+                            <td colspan="3">Loading results...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -241,178 +118,197 @@
         <p>Organize. Compete. Celebrate.</p>
     </footer>
 
+    <script src="js/api.js"></script>
     <script>
-        const scoreList = document.getElementById("scoreList");
-        const resultList = document.getElementById("resultList");
-        const message = document.getElementById("message");
+        (function () {
+            "use strict";
 
-        let matches = [];
-        let results = {};
+            const tournamentSelect = document.getElementById("tournamentSelect");
+            const scoreList = document.getElementById("scoreList");
+            const resultList = document.getElementById("resultList");
+            const message = document.getElementById("message");
 
-        try {
-            matches = JSON.parse(
-                localStorage.getItem("sportsHubMatches") || "[]"
-            );
-            results = JSON.parse(
-                localStorage.getItem("sportsHubResults") || "{}"
-            );
+            let matches = [];
+            let results = [];
 
-            if (!Array.isArray(matches)) matches = [];
-            if (!results || typeof results !== "object" ||
-                Array.isArray(results)) results = {};
-        } catch (error) {
-            matches = [];
-            results = {};
-        }
+            function showMessage(text, isError = false) {
+                message.textContent = text;
+                message.style.color = isError ? "#b42318" : "#167544";
+            }
 
-        function matchKey(match) {
-            return JSON.stringify([
-                match.team1, match.team2, match.date, match.time
-            ]);
-        }
+            function selectedTournamentId() {
+                return tournamentSelect.value ? Number(tournamentSelect.value) : null;
+            }
 
-        function getOutcome(score1, score2) {
-            if (score1 > score2) return "winner1";
-            if (score2 > score1) return "winner2";
-            return "draw";
-        }
+            async function loadTournaments() {
+                try {
+                    const tournaments = (await API.getTournaments()) || [];
+                    tournamentSelect.replaceChildren(new Option("Select tournament", ""));
 
-        function renderScores() {
-            scoreList.replaceChildren();
+                    tournaments.forEach((t) => {
+                        tournamentSelect.add(new Option(`${t.name} (${t.sport})`, t.id));
+                    });
 
-            if (matches.length === 0) {
+                    if (tournaments.length > 0) {
+                        tournamentSelect.value = String(tournaments[0].id);
+                        await loadData();
+                    } else {
+                        renderEmptyScores("Create a tournament and schedule matches first.");
+                        renderResults();
+                    }
+                } catch (error) {
+                    showMessage(error.message, true);
+                }
+            }
+
+            async function loadData() {
+                const tournamentId = selectedTournamentId();
+
+                if (!tournamentId) {
+                    matches = [];
+                    results = [];
+                    renderScores();
+                    renderResults();
+                    return;
+                }
+
+                try {
+                    const [matchData, resultData] = await Promise.all([
+                        API.getMatches(tournamentId),
+                        API.getResults(tournamentId)
+                    ]);
+
+                    matches = Array.isArray(matchData) ? matchData : [];
+                    results = Array.isArray(resultData) ? resultData : [];
+
+                    renderScores();
+                    renderResults();
+                } catch (error) {
+                    showMessage(error.message, true);
+                }
+            }
+
+            function renderEmptyScores(text) {
+                scoreList.replaceChildren();
                 const row = scoreList.insertRow();
                 const cell = row.insertCell();
                 cell.colSpan = 6;
-                cell.textContent = "No matches scheduled yet. Create matches on the Matches page first.";
-                renderResults();
-                return;
+                cell.textContent = text;
             }
 
-            matches.forEach((match, index) => {
-                const key = matchKey(match);
-                const saved = results[key];
-                const row = scoreList.insertRow();
+            function renderScores() {
+                scoreList.replaceChildren();
 
-                row.insertCell().textContent = index + 1;
-                row.insertCell().textContent = match.team1;
-
-                const score1Cell = row.insertCell();
-                const score1 = document.createElement("input");
-                score1.type = "number";
-                score1.min = "0";
-                score1.step = "1";
-                score1.required = true;
-                score1.setAttribute("aria-label", match.team1 + " score");
-                score1.value = saved ? saved.score1 : "";
-                score1Cell.appendChild(score1);
-
-                row.insertCell().textContent = match.team2;
-
-                const score2Cell = row.insertCell();
-                const score2 = document.createElement("input");
-                score2.type = "number";
-                score2.min = "0";
-                score2.step = "1";
-                score2.required = true;
-                score2.setAttribute("aria-label", match.team2 + " score");
-                score2.value = saved ? saved.score2 : "";
-                score2Cell.appendChild(score2);
-
-                const actionCell = row.insertCell();
-                const saveButton = document.createElement("button");
-                saveButton.type = "button";
-                saveButton.textContent = saved ? "Update Score" : "Save Score";
-
-                saveButton.addEventListener("click", () => {
-                    if (score1.value === "" || score2.value === "") {
-                        message.textContent = "Please enter both scores.";
-                        return;
-                    }
-
-                    const firstScore = Number(score1.value);
-                    const secondScore = Number(score2.value);
-
-                    if (
-                        !Number.isSafeInteger(firstScore) ||
-                        !Number.isSafeInteger(secondScore) ||
-                        firstScore < 0 || secondScore < 0
-                    ) {
-                        message.textContent = "Enter valid non-negative whole-number scores.";
-                        return;
-                    }
-
-                    results[key] = {
-                        team1: match.team1,
-                        team2: match.team2,
-                        date: match.date,
-                        time: match.time,
-                        score1: firstScore,
-                        score2: secondScore
-                    };
-
-                    try {
-                        localStorage.setItem(
-                            "sportsHubResults", JSON.stringify(results)
-                        );
-                    } catch (error) {
-                        message.textContent = "Could not save the result in this browser.";
-                        return;
-                    }
-
-                    message.textContent = "Score saved successfully!";
-                    renderScores();
-                    renderResults();
-                });
-
-                actionCell.appendChild(saveButton);
-            });
-
-            renderResults();
-        }
-
-        function renderResults() {
-            resultList.replaceChildren();
-
-            const completed = matches
-                .map(match => ({
-                    match,
-                    result: results[matchKey(match)]
-                }))
-                .filter(item => item.result);
-
-            if (completed.length === 0) {
-                const row = resultList.insertRow();
-                const cell = row.insertCell();
-                cell.colSpan = 3;
-                cell.textContent = "No results recorded yet.";
-                return;
-            }
-
-            completed.forEach(({ match, result }) => {
-                const row = resultList.insertRow();
-
-                row.insertCell().textContent =
-                    match.team1 + " vs " + match.team2;
-
-                row.insertCell().textContent =
-                    result.score1 + " - " + result.score2;
-
-                const outcomeCell = row.insertCell();
-
-                if (result.score1 === result.score2) {
-                    outcomeCell.textContent = "Draw";
-                    outcomeCell.className = "draw";
-                } else {
-                    outcomeCell.textContent = result.score1 > result.score2
-                        ? result.team1 + " wins"
-                        : result.team2 + " wins";
-                    outcomeCell.className = "winner";
+                if (matches.length === 0) {
+                    renderEmptyScores("No matches scheduled yet. Create matches on the Matches page first.");
+                    return;
                 }
-            });
-        }
 
-        renderScores();
+                matches.forEach((match, index) => {
+                    const hasScore = match.team1_score !== null && match.team1_score !== undefined;
+                    const row = scoreList.insertRow();
+
+                    row.insertCell().textContent = index + 1;
+                    row.insertCell().textContent = match.team1_name;
+
+                    const score1Cell = row.insertCell();
+                    const score1 = document.createElement("input");
+                    score1.type = "number";
+                    score1.min = "0";
+                    score1.step = "1";
+                    score1.required = true;
+                    score1.setAttribute("aria-label", match.team1_name + " score");
+                    score1.value = hasScore ? match.team1_score : "";
+                    score1Cell.appendChild(score1);
+
+                    row.insertCell().textContent = match.team2_name;
+
+                    const score2Cell = row.insertCell();
+                    const score2 = document.createElement("input");
+                    score2.type = "number";
+                    score2.min = "0";
+                    score2.step = "1";
+                    score2.required = true;
+                    score2.setAttribute("aria-label", match.team2_name + " score");
+                    score2.value = hasScore ? match.team2_score : "";
+                    score2Cell.appendChild(score2);
+
+                    const actionCell = row.insertCell();
+                    const saveButton = document.createElement("button");
+                    saveButton.type = "button";
+                    saveButton.textContent = hasScore ? "Update Score" : "Save Score";
+
+                    saveButton.addEventListener("click", async () => {
+                        if (score1.value === "" || score2.value === "") {
+                            showMessage("Please enter both scores.", true);
+                            return;
+                        }
+
+                        const firstScore = Number(score1.value);
+                        const secondScore = Number(score2.value);
+
+                        if (
+                            !Number.isSafeInteger(firstScore) ||
+                            !Number.isSafeInteger(secondScore) ||
+                            firstScore < 0 || secondScore < 0
+                        ) {
+                            showMessage("Enter valid non-negative whole-number scores.", true);
+                            return;
+                        }
+
+                        saveButton.disabled = true;
+
+                        try {
+                            await API.saveResult(match.id, firstScore, secondScore);
+                            showMessage("Score saved to MySQL successfully!");
+                            await loadData();
+                        } catch (error) {
+                            showMessage(error.message, true);
+                        } finally {
+                            saveButton.disabled = false;
+                        }
+                    });
+
+                    actionCell.appendChild(saveButton);
+                });
+            }
+
+            function renderResults() {
+                resultList.replaceChildren();
+
+                if (results.length === 0) {
+                    const row = resultList.insertRow();
+                    const cell = row.insertCell();
+                    cell.colSpan = 3;
+                    cell.textContent = "No results recorded yet.";
+                    return;
+                }
+
+                results.forEach((result) => {
+                    const row = resultList.insertRow();
+
+                    row.insertCell().textContent = `${result.team1_name} vs ${result.team2_name}`;
+                    row.insertCell().textContent = `${result.team1_score} - ${result.team2_score}`;
+
+                    const outcomeCell = row.insertCell();
+
+                    if (result.outcome === "draw") {
+                        outcomeCell.textContent = "Draw";
+                        outcomeCell.className = "draw";
+                    } else if (result.outcome === "team1_win") {
+                        outcomeCell.textContent = `${result.team1_name} wins`;
+                        outcomeCell.className = "winner";
+                    } else {
+                        outcomeCell.textContent = `${result.team2_name} wins`;
+                        outcomeCell.className = "winner";
+                    }
+                });
+            }
+
+            tournamentSelect.addEventListener("change", loadData);
+
+            loadTournaments();
+        })();
     </script>
 </body>
 </html>

@@ -86,6 +86,47 @@ if ($method === 'POST') {
         sendResponse('success', 'Team added to tournament', ['tournament_id' => $tournamentId, 'team_id' => $teamId], 201);
     }
 
+    if (isset($data['action']) && $data['action'] === 'update') {
+        $id = $_GET['id'] ?? $data['id'] ?? null;
+        if (!$id) {
+            sendResponse('error', 'Tournament ID required', null, 400);
+        }
+
+        $stmt = $pdo->prepare("SELECT * FROM tournaments WHERE id = ?");
+        $stmt->execute([$id]);
+        $tournament = $stmt->fetch();
+
+        if (!$tournament) {
+            sendResponse('error', 'Tournament not found', null, 404);
+        }
+
+        $name = trim($data['name'] ?? $tournament['name']);
+        $sport = trim($data['sport'] ?? $tournament['sport']);
+        $format = $data['format'] ?? $tournament['format'];
+        $status = $data['status'] ?? $tournament['status'];
+
+        $updateStmt = $pdo->prepare("UPDATE tournaments SET name = ?, sport = ?, format = ?, status = ? WHERE id = ?");
+        $updateStmt->execute([$name, $sport, $format, $status, $id]);
+
+        sendResponse('success', 'Tournament updated', [
+            'id' => $id,
+            'name' => $name,
+            'sport' => $sport,
+            'format' => $format,
+            'status' => $status
+        ]);
+    }
+
+    if (isset($data['action']) && $data['action'] === 'delete') {
+        $id = $_GET['id'] ?? $data['id'] ?? null;
+        if (!$id) {
+            sendResponse('error', 'Tournament ID required', null, 400);
+        }
+        $stmt = $pdo->prepare("DELETE FROM tournaments WHERE id = ?");
+        $stmt->execute([$id]);
+        sendResponse('success', 'Tournament deleted');
+    }
+
     $name = trim($data['name'] ?? '');
     $sport = trim($data['sport'] ?? '');
     $format = $data['format'] ?? 'both';
