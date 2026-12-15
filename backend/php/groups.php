@@ -23,6 +23,7 @@ function sendResponse($status, $message, $data = null, $code = 200) {
 }
 
 // Fetch groups
+try {
 if ($method === 'GET') {
     // get group by id with its teams
     if (isset($_GET['id'])) {
@@ -443,3 +444,9 @@ if ($method === 'DELETE') {
 }
 
 sendResponse('error', 'Method not allowed', null, 405);
+} catch (Throwable $e) {
+    if ($pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
+    sendResponse('error', 'Server error: ' . $e->getMessage(), null, 500);
+}
