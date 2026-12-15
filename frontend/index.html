@@ -1,271 +1,75 @@
 <!DOCTYPE html>
 <html lang="en">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Sports Tournament Organizer</title>
-        <link rel="stylesheet" href="css/style.css">
-    </head>
-
-    <body>
-
-        <header class="navbar">
-            <a href="index.html" class="logo">🏆 Sports<span>Hub</span></a>
-
-            <nav class="nav-links">
-                <a href="index.html" class="active">Dashboard</a>
-                <a href="teams.html">Teams</a>
-                <a href="groups.html">Groups</a>
-                <a href="matches.html">Matches</a>
-                <a href="results.html">Results</a>
-            </nav>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="index">
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <div>
+                <h1>Dashboard</h1>
+                <p>An overview of your tournaments and activity.</p>
+            </div>
+            <button id="newTournament" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>New tournament</button>
         </header>
-
-        <main class="container">
-
-            <section class="welcome-section">
-                <div class="welcome-content">
-                    <p class="eyebrow">SPORTS MANAGEMENT SYSTEM</p>
-
-                    <h1>Organize Your Tournament
-                        <span>Like a Champion.</span>
-                    </h1>
-
-                    <p class="welcome-description">
-                        Register teams, organize groups, manage match schedules,
-                        and track tournament results in one place.
-                    </p>
-
-                    <a href="teams.html" class="primary-button">
-                        + Register a Team
-                    </a>
-                </div>
-
-                <div class="welcome-icon">🏆</div>
+        <div id="notice" role="alert" hidden></div>
+        <section class="metrics" aria-label="Workspace totals">
+            <a class="card metric" href="tournaments.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trophy"/></svg>Tournaments</span>
+                <strong id="totalTournaments">—</strong>
+                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#tournaments"/></svg>
+            </a>
+            <a class="card metric" href="teams.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#users-round"/></svg>Teams</span>
+                <strong id="totalTeams">—</strong>
+                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#teams"/></svg>
+            </a>
+            <a class="card metric" href="groups.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#network"/></svg>Groups</span>
+                <strong id="totalGroups">—</strong>
+                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#groups"/></svg>
+            </a>
+            <a class="card metric" href="matches.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-days"/></svg>Matches</span>
+                <strong id="totalMatches">—</strong>
+                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#matches"/></svg>
+            </a>
+        </section>
+        <div class="dashboard">
+            <section class="card overview">
+                <div class="card-head"><h2>Tournaments</h2><a class="link" href="tournaments.html">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a></div>
+                <table class="records">
+                <thead><tr><th scope="col">Tournament</th><th scope="col">Format</th><th scope="col">Status</th><th scope="col"><span class="sr">Details</span></th></tr></thead>
+                <tbody id="tournamentList"><tr><td colspan="4"><div class="loading" role="status">Loading…</div></td></tr></tbody>
+            </table>
             </section>
-
-            <section class="stats-grid">
-
-                <article class="stat-card">
-                    <div class="stat-icon">👥</div>
-                    <p class="stat-label">Total Teams</p>
-                    <h2 id="totalTeams">—</h2>
-                    <p class="stat-description">Registered teams</p>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-icon">🗂️</div>
-                    <p class="stat-label">Total Groups</p>
-                    <h2 id="totalGroups">—</h2>
-                    <p class="stat-description">Tournament groups</p>
-                </article>
-
-                <article class="stat-card">
-                    <div class="stat-icon">⚽</div>
-                    <p class="stat-label">Total Matches</p>
-                    <h2 id="totalMatches">—</h2>
-                    <p class="stat-description">Scheduled matches</p>
-                </article>
-
-            </section>
-
-            <section class="quick-section">
-
-                <div class="section-heading">
-                    <div>
-                        <p class="eyebrow">QUICK ACCESS</p>
-                        <h2>Manage Your Tournament</h2>
-                    </div>
-
-                    <p>Everything you need, all in one place.</p>
-                </div>
-
-                <div class="actions-grid">
-
-                    <a href="teams.html" class="action-card">
-                        <span class="action-icon">👥</span>
-                        <h3>Manage Teams</h3>
-                        <p>Register and view participating teams.</p>
-                        <span class="action-arrow">→</span>
-                    </a>
-
-                    <a href="groups.html" class="action-card">
-                        <span class="action-icon">🗂️</span>
-                        <h3>Manage Groups</h3>
-                        <p>View tournament group assignments.</p>
-                        <span class="action-arrow">→</span>
-                    </a>
-
-                    <a href="matches.html" class="action-card">
-                        <span class="action-icon">⚽</span>
-                        <h3>Match Schedule</h3>
-                        <p>Check upcoming and completed matches.</p>
-                        <span class="action-arrow">→</span>
-                    </a>
-
-                    <a href="results.html" class="action-card">
-                        <span class="action-icon">🏅</span>
-                        <h3>Match Results</h3>
-                        <p>View match scores and winners.</p>
-                        <span class="action-arrow">→</span>
-                    </a>
-
+            <section class="card quick">
+                <div class="card-head"><h2>Quick actions</h2></div>
+                <div class="shortcuts">
+                    <a href="teams.html?new=1"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#user-round-plus"/></svg></span>Add team<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+                    <a href="groups.html"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#network"/></svg></span>Generate groups<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+                    <a href="matches.html?new=1"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-plus"/></svg></span>Schedule match<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+                    <a href="results.html?record=1"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#medal"/></svg></span>Record result<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
                 </div>
             </section>
-
-            <section class="form-card">
-                <h2>Create a New Tournament</h2>
-                <p style="color: var(--muted); margin: 6px 0 18px;">
-                    Add a tournament to MySQL so teams, groups, and matches can be linked to it.
-                </p>
-
-                <form id="tournamentForm">
-                    <div class="form-group">
-                        <label for="tournamentName">Tournament Name</label>
-                        <input id="tournamentName" type="text" placeholder="e.g. Winter Football Cup 2026" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="tournamentSport">Sport</label>
-                        <select id="tournamentSport" required>
-                            <option value="">Select a sport</option>
-                            <option>Football</option>
-                            <option>Cricket</option>
-                            <option>Basketball</option>
-                            <option>Volleyball</option>
-                            <option>Badminton</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="tournamentFormat">Format</label>
-                        <select id="tournamentFormat">
-                            <option value="both">Both (Group + Knockout)</option>
-                            <option value="round_robin">Round Robin</option>
-                            <option value="knockout">Knockout</option>
-                        </select>
-                    </div>
-
-                    <button type="submit">Create Tournament</button>
-                    <p id="tournamentMessage" role="status" style="margin-top: 12px; font-weight: bold;"></p>
-                </form>
+            <section class="card">
+                <div class="card-head"><h2><span id="fixturesTitle">Upcoming matches</span></h2><a class="link" href="matches.html">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a></div>
+                <div id="fixtures"><div class="loading" role="status">Loading…</div></div>
             </section>
-
-            <section class="content-card">
-                <h2>Tournaments Overview</h2>
-                <div class="table-container" style="margin-top: 15px;">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>#</th>
-                                <th>Tournament</th>
-                                <th>Sport</th>
-                                <th>Format</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tournamentList">
-                            <tr>
-                                <td colspan="5">Loading tournaments...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <section class="card activity">
+                <div class="card-head"><h2>Recent activity</h2><button class="link" id="allActivity">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></button></div>
+                <div id="activity"><div class="loading" role="status">Loading…</div></div>
             </section>
-
-        </main>
-
-        <footer class="footer">
-            <p>SportsHub | Sports Tournament Organizer</p>
-            <p>Organize. Compete. Celebrate.</p>
-        </footer>
-
-        <script src="js/api.js"></script>
-        <script>
-            (function () {
-                const totalTeamsEl = document.getElementById("totalTeams");
-                const totalGroupsEl = document.getElementById("totalGroups");
-                const totalMatchesEl = document.getElementById("totalMatches");
-                const tournamentList = document.getElementById("tournamentList");
-                const tournamentForm = document.getElementById("tournamentForm");
-                const tournamentMessage = document.getElementById("tournamentMessage");
-
-                function showMessage(text, isError = false) {
-                    tournamentMessage.textContent = text;
-                    tournamentMessage.style.color = isError ? "#b42318" : "#167544";
-                }
-
-                async function loadDashboard() {
-                    try {
-                        const [teams, groups, matches, tournaments] = await Promise.all([
-                            API.getTeams(),
-                            API.getAllGroups(),
-                            API.getAllMatches(),
-                            API.getTournaments()
-                        ]);
-
-                        totalTeamsEl.textContent = Array.isArray(teams) ? teams.length : 0;
-                        totalGroupsEl.textContent = Array.isArray(groups) ? groups.length : 0;
-                        totalMatchesEl.textContent = Array.isArray(matches) ? matches.length : 0;
-
-                        renderTournaments(Array.isArray(tournaments) ? tournaments : []);
-                    } catch (error) {
-                        totalTeamsEl.textContent = "!";
-                        totalGroupsEl.textContent = "!";
-                        totalMatchesEl.textContent = "!";
-                        tournamentList.replaceChildren();
-                        const row = tournamentList.insertRow();
-                        const cell = row.insertCell();
-                        cell.colSpan = 5;
-                        cell.textContent = error.message;
-                    }
-                }
-
-                function renderTournaments(tournaments) {
-                    tournamentList.replaceChildren();
-
-                    if (tournaments.length === 0) {
-                        const row = tournamentList.insertRow();
-                        const cell = row.insertCell();
-                        cell.colSpan = 5;
-                        cell.textContent = "No tournaments created yet.";
-                        return;
-                    }
-
-                    tournaments.forEach((t, index) => {
-                        const row = tournamentList.insertRow();
-                        [index + 1, t.name, t.sport, t.format, t.status].forEach(val => {
-                            row.insertCell().textContent = val;
-                        });
-                    });
-                }
-
-                tournamentForm.addEventListener("submit", async (event) => {
-                    event.preventDefault();
-
-                    const name = document.getElementById("tournamentName").value.trim();
-                    const sport = document.getElementById("tournamentSport").value;
-                    const format = document.getElementById("tournamentFormat").value;
-
-                    if (!name || !sport) {
-                        showMessage("Please enter tournament name and sport.", true);
-                        return;
-                    }
-
-                    try {
-                        await API.createTournament({ name, sport, format, status: "upcoming" });
-                        tournamentForm.reset();
-                        showMessage("Tournament created successfully!");
-                        await loadDashboard();
-                    } catch (error) {
-                        showMessage(error.message, true);
-                    }
-                });
-
-                loadDashboard();
-            })();
-        </script>
-
-    </body>
+        </div>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/tournaments.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
 </html>

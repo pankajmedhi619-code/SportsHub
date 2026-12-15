@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tournaments · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="tournaments">
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <div>
+                <h1>Tournaments</h1>
+                <p>Manage competitions, formats and tournament progress.</p>
+            </div>
+            <button id="newTournament" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>New tournament</button>
+        </header>
+        <div id="notice" role="alert" hidden></div>
+        <section class="card">
+            <div class="toolbar">
+                <label class="search"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><input type="search" id="search" placeholder="Search tournaments…" aria-label="Search tournaments"></label>
+                <select id="filterStatus" aria-label="Filter by statuses"><option value="">All statuses</option><option value="upcoming">Upcoming</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option></select>
+                <select id="filterSport" aria-label="Filter by sports"><option value="">All sports</option></select>
+            </div>
+            <table class="records">
+                <thead><tr><th scope="col">Tournament</th><th scope="col">Format</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="tournamentList"><tr><td colspan="5"><div class="loading" role="status">Loading…</div></td></tr></tbody>
+            </table>
+            <div id="pager" class="pager" hidden></div>
+        </section>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/tournaments.js"></script>
+</body>
+</html>

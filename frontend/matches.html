@@ -1,147 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Match Schedule | SportsHub</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Matches · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
-
-    <style>
-        .status {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            background: #e5f8ed;
-            color: #167544;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        .button-row {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        #message {
-            font-weight: bold;
-            margin-top: 12px;
-        }
-    </style>
 </head>
-
-<body>
-    <header class="navbar">
-        <a href="index.html" class="logo">🏆 Sports<span>Hub</span></a>
-
-        <nav class="nav-links">
-            <a href="index.html">Dashboard</a>
-            <a href="teams.html">Teams</a>
-            <a href="groups.html">Groups</a>
-            <a href="matches.html" class="active">Matches</a>
-            <a href="results.html">Results</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        <section class="page-heading">
-            <p class="eyebrow">TOURNAMENT MANAGEMENT</p>
-            <h1>Match Schedule</h1>
-            <p>Generate round-robin fixtures from groups or schedule individual matches in MySQL.</p>
-        </section>
-
-        <section class="form-card">
-            <h2>Select Tournament & Auto-Generate Fixtures</h2>
-            <p style="color: var(--muted); margin: 6px 0 18px;">
-                Choose a tournament to view its matches or generate round-robin group fixtures.
-            </p>
-
-            <div class="form-group">
-                <label for="tournamentSelect">Tournament</label>
-                <select id="tournamentSelect" required>
-                    <option value="">Select tournament</option>
-                </select>
+<body data-page="matches">
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <div>
+                <h1>Matches</h1>
+                <p>Schedule fixtures and track match progress.</p>
             </div>
-
-            <div class="button-row">
-                <button type="button" id="generateButton">Generate Round-Robin Fixtures</button>
+            <button id="newMatch" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>Schedule match</button>
+        </header>
+        <div id="notice" role="alert" hidden></div>
+        <section class="card">
+            <div class="toolbar">
+                <select id="tournamentSelect" aria-label="Tournament" required disabled><option>Loading tournaments…</option></select>
+                <select id="filterStatus" aria-label="Filter by statuses"><option value="">All statuses</option><option value="scheduled">Scheduled</option><option value="ongoing">Ongoing</option><option value="completed">Completed</option></select>
+                <button id="generateButton" class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#shuffle"/></svg>Generate fixtures</button>
             </div>
-        </section>
-
-        <section class="form-card">
-            <h2>Schedule a Match Manually</h2>
-            <p style="color: var(--muted); margin: 6px 0 18px;">
-                Select two registered teams in the selected tournament and set the date, time, and venue.
-            </p>
-
-            <form id="matchForm">
-                <div class="form-group">
-                    <label for="team1">First Team</label>
-                    <select id="team1" required>
-                        <option value="">Select first team</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="team2">Second Team</label>
-                    <select id="team2" required>
-                        <option value="">Select second team</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="matchDate">Match Date</label>
-                    <input type="date" id="matchDate" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="matchTime">Match Time</label>
-                    <input type="time" id="matchTime" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="venue">Venue</label>
-                    <input type="text" id="venue" placeholder="e.g. Ground A or Main Stadium">
-                </div>
-
-                <button type="submit">Schedule Match</button>
-                <p id="message" role="status"></p>
-            </form>
-        </section>
-
-        <section class="content-card">
-            <h2>Tournament Matches</h2>
-
-            <div class="table-container" style="margin-top: 15px;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>First Team</th>
-                            <th>Second Team</th>
-                            <th>Date & Time</th>
-                            <th>Venue</th>
-                            <th>Status</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="matchList">
-                        <tr>
-                            <td colspan="7">Loading matches...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+            <table class="records">
+                <thead><tr><th scope="col">Fixture</th><th scope="col">Date &amp; time</th><th scope="col">Venue</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="matchList"><tr><td colspan="5"><div class="loading" role="status">Loading…</div></td></tr></tbody>
+            </table>
+            <div id="pager" class="pager" hidden></div>
         </section>
     </main>
-
-    <footer class="footer">
-        <p>SportsHub | Sports Tournament Organizer</p>
-        <p>Organize. Compete. Celebrate.</p>
-    </footer>
-
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/matches.js"></script>
 </body>
 </html>

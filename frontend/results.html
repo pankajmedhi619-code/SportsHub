@@ -1,314 +1,41 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Match Results | SportsHub</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Results · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
-
-    <style>
-        input[type="number"] {
-            width: 75px;
-            padding: 8px;
-            border: 1px solid #d6deea;
-            border-radius: 6px;
-            box-sizing: border-box;
-        }
-
-        .winner {
-            color: #16834a;
-            font-weight: bold;
-        }
-
-        .draw {
-            color: #996515;
-            font-weight: bold;
-        }
-
-        #message {
-            font-weight: bold;
-            margin-top: 12px;
-        }
-    </style>
 </head>
-
-<body>
-    <header class="navbar">
-        <a href="index.html" class="logo">🏆 Sports<span>Hub</span></a>
-
-        <nav class="nav-links">
-            <a href="index.html">Dashboard</a>
-            <a href="teams.html">Teams</a>
-            <a href="groups.html">Groups</a>
-            <a href="matches.html">Matches</a>
-            <a href="results.html" class="active">Results</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        <section class="page-heading">
-            <p class="eyebrow">TOURNAMENT MANAGEMENT</p>
-            <h1>Match Results</h1>
-            <p>Enter match scores and view winners saved in MySQL.</p>
-        </section>
-
-        <section class="form-card">
-            <h2>Select Tournament</h2>
-            <div class="form-group" style="margin-top: 12px; margin-bottom: 0;">
-                <label for="tournamentSelect">Tournament</label>
-                <select id="tournamentSelect">
-                    <option value="">Select tournament</option>
-                </select>
+<body data-page="results">
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <div>
+                <h1>Results</h1>
+                <p>Record scores and review tournament standings.</p>
             </div>
-        </section>
-
-        <section class="content-card">
-            <h2>Record Match Scores</h2>
-            <p style="color: var(--muted); margin: 6px 0 18px;">
-                Enter both scores and save the result for each scheduled match.
-            </p>
-
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Team 1</th>
-                            <th>Score</th>
-                            <th>Team 2</th>
-                            <th>Score</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="scoreList">
-                        <tr>
-                            <td colspan="6">Loading matches...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <p id="message" role="status"></p>
-        </section>
-
-        <section class="content-card">
-            <h2>Completed Match Results</h2>
-
-            <div class="table-container" style="margin-top: 15px;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Match</th>
-                            <th>Score</th>
-                            <th>Winner / Result</th>
-                        </tr>
-                    </thead>
-                    <tbody id="resultList">
-                        <tr>
-                            <td colspan="3">Loading results...</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+            <select id="tournamentSelect" aria-label="Tournament" required disabled><option>Loading tournaments…</option></select>
+        </header>
+        <div id="notice" role="alert" hidden></div>
+        <div class="results-layout">
+            <section class="card scores">
+                <div class="tabs">
+                    <button id="showResults" aria-pressed="true" disabled>Completed <span id="completedCount"></span></button>
+                    <button id="showScores" aria-pressed="false" disabled>Awaiting scores <span id="pendingCount"></span></button>
+                </div>
+                <div id="resultList"><div class="loading" role="status">Loading…</div></div>
+                <div id="scoreList" hidden></div>
+                <div id="pager" class="pager" hidden></div>
+            </section>
+            <section class="card standings">
+                <div class="card-head"><h2>Standings</h2><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#list-ordered"/></svg></div>
+                <div id="standings"></div>
+            </section>
+        </div>
     </main>
-
-    <footer class="footer">
-        <p>SportsHub | Sports Tournament Organizer</p>
-        <p>Organize. Compete. Celebrate.</p>
-    </footer>
-
     <script src="js/api.js"></script>
-    <script>
-        (function () {
-            "use strict";
-
-            const tournamentSelect = document.getElementById("tournamentSelect");
-            const scoreList = document.getElementById("scoreList");
-            const resultList = document.getElementById("resultList");
-            const message = document.getElementById("message");
-
-            let matches = [];
-            let results = [];
-
-            function showMessage(text, isError = false) {
-                message.textContent = text;
-                message.style.color = isError ? "#b42318" : "#167544";
-            }
-
-            function selectedTournamentId() {
-                return tournamentSelect.value ? Number(tournamentSelect.value) : null;
-            }
-
-            async function loadTournaments() {
-                try {
-                    const tournaments = (await API.getTournaments()) || [];
-                    tournamentSelect.replaceChildren(new Option("Select tournament", ""));
-
-                    tournaments.forEach((t) => {
-                        tournamentSelect.add(new Option(`${t.name} (${t.sport})`, t.id));
-                    });
-
-                    if (tournaments.length > 0) {
-                        tournamentSelect.value = String(tournaments[0].id);
-                        await loadData();
-                    } else {
-                        renderEmptyScores("Create a tournament and schedule matches first.");
-                        renderResults();
-                    }
-                } catch (error) {
-                    showMessage(error.message, true);
-                }
-            }
-
-            async function loadData() {
-                const tournamentId = selectedTournamentId();
-
-                if (!tournamentId) {
-                    matches = [];
-                    results = [];
-                    renderScores();
-                    renderResults();
-                    return;
-                }
-
-                try {
-                    const [matchData, resultData] = await Promise.all([
-                        API.getMatches(tournamentId),
-                        API.getResults(tournamentId)
-                    ]);
-
-                    matches = Array.isArray(matchData) ? matchData : [];
-                    results = Array.isArray(resultData) ? resultData : [];
-
-                    renderScores();
-                    renderResults();
-                } catch (error) {
-                    showMessage(error.message, true);
-                }
-            }
-
-            function renderEmptyScores(text) {
-                scoreList.replaceChildren();
-                const row = scoreList.insertRow();
-                const cell = row.insertCell();
-                cell.colSpan = 6;
-                cell.textContent = text;
-            }
-
-            function renderScores() {
-                scoreList.replaceChildren();
-
-                if (matches.length === 0) {
-                    renderEmptyScores("No matches scheduled yet. Create matches on the Matches page first.");
-                    return;
-                }
-
-                matches.forEach((match, index) => {
-                    const hasScore = match.team1_score !== null && match.team1_score !== undefined;
-                    const row = scoreList.insertRow();
-
-                    row.insertCell().textContent = index + 1;
-                    row.insertCell().textContent = match.team1_name;
-
-                    const score1Cell = row.insertCell();
-                    const score1 = document.createElement("input");
-                    score1.type = "number";
-                    score1.min = "0";
-                    score1.step = "1";
-                    score1.required = true;
-                    score1.setAttribute("aria-label", match.team1_name + " score");
-                    score1.value = hasScore ? match.team1_score : "";
-                    score1Cell.appendChild(score1);
-
-                    row.insertCell().textContent = match.team2_name;
-
-                    const score2Cell = row.insertCell();
-                    const score2 = document.createElement("input");
-                    score2.type = "number";
-                    score2.min = "0";
-                    score2.step = "1";
-                    score2.required = true;
-                    score2.setAttribute("aria-label", match.team2_name + " score");
-                    score2.value = hasScore ? match.team2_score : "";
-                    score2Cell.appendChild(score2);
-
-                    const actionCell = row.insertCell();
-                    const saveButton = document.createElement("button");
-                    saveButton.type = "button";
-                    saveButton.textContent = hasScore ? "Update Score" : "Save Score";
-
-                    saveButton.addEventListener("click", async () => {
-                        if (score1.value === "" || score2.value === "") {
-                            showMessage("Please enter both scores.", true);
-                            return;
-                        }
-
-                        const firstScore = Number(score1.value);
-                        const secondScore = Number(score2.value);
-
-                        if (
-                            !Number.isSafeInteger(firstScore) ||
-                            !Number.isSafeInteger(secondScore) ||
-                            firstScore < 0 || secondScore < 0
-                        ) {
-                            showMessage("Enter valid non-negative whole-number scores.", true);
-                            return;
-                        }
-
-                        saveButton.disabled = true;
-
-                        try {
-                            await API.saveResult(match.id, firstScore, secondScore);
-                            showMessage("Score saved to MySQL successfully!");
-                            await loadData();
-                        } catch (error) {
-                            showMessage(error.message, true);
-                        } finally {
-                            saveButton.disabled = false;
-                        }
-                    });
-
-                    actionCell.appendChild(saveButton);
-                });
-            }
-
-            function renderResults() {
-                resultList.replaceChildren();
-
-                if (results.length === 0) {
-                    const row = resultList.insertRow();
-                    const cell = row.insertCell();
-                    cell.colSpan = 3;
-                    cell.textContent = "No results recorded yet.";
-                    return;
-                }
-
-                results.forEach((result) => {
-                    const row = resultList.insertRow();
-
-                    row.insertCell().textContent = `${result.team1_name} vs ${result.team2_name}`;
-                    row.insertCell().textContent = `${result.team1_score} - ${result.team2_score}`;
-
-                    const outcomeCell = row.insertCell();
-
-                    if (result.outcome === "draw") {
-                        outcomeCell.textContent = "Draw";
-                        outcomeCell.className = "draw";
-                    } else if (result.outcome === "team1_win") {
-                        outcomeCell.textContent = `${result.team1_name} wins`;
-                        outcomeCell.className = "winner";
-                    } else {
-                        outcomeCell.textContent = `${result.team2_name} wins`;
-                        outcomeCell.className = "winner";
-                    }
-                });
-            }
-
-            tournamentSelect.addEventListener("change", loadData);
-
-            loadTournaments();
-        })();
-    </script>
+    <script src="js/ui.js"></script>
+    <script src="js/results.js"></script>
 </body>
 </html>

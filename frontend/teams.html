@@ -1,117 +1,38 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manage Teams | SportsHub</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Teams · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
-
-    <style>
-        #message {
-            margin-top: 12px;
-            font-weight: bold;
-        }
-    </style>
 </head>
-
-<body>
-    <header class="navbar">
-        <a href="index.html" class="logo">
-            🏆 Sports<span>Hub</span>
-        </a>
-
-        <nav class="nav-links">
-            <a href="index.html">Dashboard</a>
-            <a href="teams.html" class="active">Teams</a>
-            <a href="groups.html">Groups</a>
-            <a href="matches.html">Matches</a>
-            <a href="results.html">Results</a>
-        </nav>
-    </header>
-
-    <main class="container">
-        <section class="page-heading">
-            <p class="eyebrow">TOURNAMENT MANAGEMENT</p>
-            <h1>Manage Teams</h1>
-            <p>Register and manage teams stored in the database.</p>
-        </section>
-
-        <section class="form-card">
-            <h2>Register a New Team</h2>
-            <p style="color: var(--muted); margin: 6px 0 18px;">Enter your team details below.</p>
-
-            <form id="teamForm">
-                <div class="form-group">
-                    <label for="tournamentSelect">Enroll in Tournament</label>
-                    <select id="tournamentSelect">
-                        <option value="">None (Register Team Only)</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="teamName">Team Name</label>
-                    <input
-                        id="teamName"
-                        type="text"
-                        placeholder="Enter team name"
-                        required
-                    >
-                </div>
-
-                <div class="form-group">
-                    <label for="sport">Sport</label>
-                    <select id="sport" required>
-                        <option value="">Select a sport</option>
-                        <option>Football</option>
-                        <option>Cricket</option>
-                        <option>Basketball</option>
-                        <option>Volleyball</option>
-                        <option>Badminton</option>
-                    </select>
-                </div>
-
-                <button type="submit">Register Team</button>
-                <p id="message" role="status"></p>
-            </form>
-        </section>
-
-        <section class="content-card">
-            <h2>Registered Teams</h2>
-
-            <div class="form-group" style="margin-top: 15px;">
-                <label for="filterTournament">Filter by Tournament</label>
-                <select id="filterTournament">
-                    <option value="">All Registered Teams</option>
-                </select>
+<body data-page="teams">
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <div>
+                <h1>Teams</h1>
+                <p>Manage your teams and tournament enrollments.</p>
             </div>
-
-            <div class="table-container">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Team Name</th>
-                            <th>Sport</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="teamList">
-                        <tr>
-                            <td colspan="4">Loading teams...</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <button id="newTeam" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>Add team</button>
+        </header>
+        <div id="notice" role="alert" hidden></div>
+        <section class="card">
+            <div class="toolbar">
+                <label class="search"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><input type="search" id="search" placeholder="Search teams…" aria-label="Search teams"></label>
+                <select id="filterTournament" aria-label="Filter by tournaments"><option value="">All tournaments</option></select>
+                <select id="filterSport" aria-label="Filter by sports"><option value="">All sports</option></select>
             </div>
+            <table class="records">
+                <thead><tr><th scope="col">Team name</th><th scope="col">Sport</th><th scope="col">Registered</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="teamList"><tr><td colspan="4"><div class="loading" role="status">Loading…</div></td></tr></tbody>
+            </table>
+            <div id="pager" class="pager" hidden></div>
         </section>
     </main>
-
-    <footer class="footer">
-        <p>SportsHub | Sports Tournament Organizer</p>
-        <p>Organize. Compete. Celebrate.</p>
-    </footer>
-
     <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
     <script src="js/teams.js"></script>
 </body>
 </html>

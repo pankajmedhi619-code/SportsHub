@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- The four illustrations inherit their ink and paper colors from the metric. -->
+  <symbol id="tournaments" viewBox="0 0 120 104">
+    <g transform="rotate(12 69 60)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M49 22H22q-1 30 32 36M92 22h26q0 30-32 36" fill="none" stroke="currentColor" stroke-width="8"/>
+      <path d="M49 22H22q-1 30 32 36M92 22h26q0 30-32 36" fill="none" stroke="white" stroke-width="4.5"/>
+      <path d="M65 59q1 18-12 22v4h34v-4Q74 77 75 59zM46 86h48v15H46z"/>
+      <path d="M70 65v11m-14 5h28M47 90h46" fill="none"/>
+      <path d="M54 91h32v8H54zM37 14h66q-2 48-33 52Q39 61 37 14z" fill="white"/>
+      <path d="M36 15q1 48 34 51 22-4 29-32-17 27-45 6L47 14z" stroke="none"/>
+      <path d="M37 14q2 48 33 52 31-4 33-52M44 17q2 34 20 42" fill="none"/>
+      <rect x="34" y="10" width="72" height="7" rx="3"/>
+      <path d="m70 24 4 8 9 1-6.5 6.5L78 49l-8-4-8 4 1.5-9.5L57 33l9-1z"/>
+    </g>
+  </symbol>
+  <symbol id="teams" viewBox="0 0 120 104">
+    <g transform="rotate(13 72 57)" stroke-linejoin="round">
+      <path d="M26 24 57 9q16 7 29 0l29 14 7 26-20 8-3-10v57H42V47l-4 10-20-8z" fill="white"/>
+      <path d="M55 10 26 24l-8 25 20 8 4-10v57h12V34L38 23l20-10zm33 0 27 13 7 26-20 8-3-10-11-17 15-7-18-10z"/>
+      <path d="m20 44 20 8m60 0 20-8M27 28l15 19m72-20L99 47M44 96h55" fill="none"/>
+      <path d="M55 10q15 30 33 0l-5-2H60z"/>
+      <path d="M60 9q11 20 23 0z" fill="white"/>
+      <path d="M55 42l7-7h6v35h-7V45l-6 5zM73 44q0-9 9-9t9 9v17q0 9-9 9t-9-9zM80 44v17q0 3 2 3t2-3V44q0-3-2-3t-2 3z" fill-rule="evenodd"/>
+    </g>
+  </symbol>
+  <symbol id="groups" viewBox="0 0 120 104">
+    <g transform="translate(0 8) rotate(13 68 57)" stroke-linecap="round" stroke-linejoin="round">
+      <g fill="none" stroke-width="3">
+        <path d="M41 20h16v23h27M41 64h16V43m10 0v47h23"/>
+      </g>
+      <g>
+        <rect x="18" y="9" width="30" height="24" rx="5"/>
+        <rect x="18" y="53" width="30" height="24" rx="5"/>
+        <rect x="81" y="32" width="30" height="24" rx="5"/>
+        <rect x="81" y="79" width="30" height="24" rx="5"/>
+      </g>
+      <g fill="white">
+        <rect x="18" y="6" width="30" height="24" rx="5"/>
+        <rect x="18" y="50" width="30" height="24" rx="5"/>
+        <rect x="81" y="29" width="30" height="24" rx="5"/>
+        <rect x="81" y="76" width="30" height="24" rx="5"/>
+      </g>
+      <path d="M25 14h16m-16 6h10m-10 39h16m-16 6h10m53-27h16m-16 6h10m-10 40h16m-16 6h10" fill="none" stroke-width="2.5"/>
+    </g>
+  </symbol>
+  <symbol id="matches" viewBox="0 0 120 104">
+    <g transform="rotate(17 72 59)" stroke-linejoin="round">
+      <circle cx="72" cy="59" r="48" fill="white"/>
+      <path d="M34 31C26 84 92 114 117 68Q102 119 52 103 6 81 34 31Z" stroke="none"/>
+      <path d="m75 35 21 14-8 25H62l-8-25zM48 18l27 5 21-5q-22-14-48 0ZM25 50l13-8 6 28-11 11-7-8zM107 40l12 9 1 18-8 12-8-11zM49 101l10-10h31l6 9q-22 13-47 1Z"/>
+      <path d="M75 23v12M48 18 38 42l16 7M44 70l15 21 3-17m26 0 2 17 14-23m-8-19 11-9-11-22" fill="none"/>
+      <circle cx="72" cy="59" r="48" fill="none"/>
+    </g>
+  </symbol>
+</svg>
