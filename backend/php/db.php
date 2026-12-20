@@ -39,12 +39,11 @@ function getConnection() {
     try {
         return new PDO($dsn, DB_USER, DB_PASS, $options);
     } catch (PDOException $e) {
-        http_response_code(500);
+        if (PHP_SAPI === 'cli') throw $e;
+        error_log('SportsHub database: ' . $e->getMessage());
+        http_response_code(503);
         header('Content-Type: application/json; charset=UTF-8');
-        echo json_encode([
-            'status' => 'error',
-            'message' => 'Database connection failed: ' . $e->getMessage()
-        ]);
+        echo json_encode(['status' => 'error', 'message' => 'The database is unavailable.']);
         exit;
     }
 }
