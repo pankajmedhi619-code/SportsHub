@@ -1,6 +1,8 @@
 (function (root) {
     // All HTML pages are inside the frontend folder.
     const API_BASE = "../backend/php";
+    let csrf;
+    const workspace = root.document?.body?.hasAttribute("data-workspace");
 
     async function request(endpoint, options = {}) {
         const headers = {
@@ -8,8 +10,10 @@
             ...options.headers
         };
 
+        if (workspace && endpoint !== "auth.php") headers["X-SportsHub-Workspace"] = "1";
         if (options.body !== undefined) {
             headers["Content-Type"] = "application/json";
+            headers["X-CSRF-Token"] = csrf || "";
         }
 
         let response;
@@ -43,17 +47,35 @@
             );
         }
 
+        if (workspace && response.status === 401) {
+            location.replace("login.html?expired=1");
+        }
         if (!response.ok || payload.status !== "success") {
             throw new Error(
                 payload.message || `Request failed: HTTP ${response.status}`
             );
         }
 
+        if (endpoint === "auth.php") csrf = payload.data?.csrf;
         // PHP returns application data inside payload.data.
         return payload.data ?? null;
     }
 
     const API = {
+        session() { return request("auth.php"); },
+        auth(action, fields = {}) {
+            return request("auth.php", {method:"POST", body:JSON.stringify({...fields, action})});
+        },
+        getAccess() { return request("admin.php"); },
+        changeAccess(action, user_id, tournament_id) {
+            return request("admin.php", {method:"POST", body:JSON.stringify({action, user_id, tournament_id})});
+        },
+        scoreHistory(before) {
+            return request("history.php" + (before ? "?before=" + encodeURIComponent(before) : ""));
+        },
+        updateTeam(team) {
+            return request("update-team.php", {method:"POST", body:JSON.stringify(team)});
+        },
         // ------------------------------
         // TEAMS
         // ------------------------------
@@ -259,6 +281,10 @@
 
         getAllMatches() {
             return request("matches.php");
+        },
+
+        getMatchFeed() {
+            return request("matches.php?timeline=1");
         },
 
         getMatches(tournamentId) {

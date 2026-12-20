@@ -9,7 +9,7 @@ const Hub = (() => {
     })[c]);
     const icon = name => `<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#${name}"/></svg>`;
     const pages = [
-        ["index", "Dashboard", "layout-dashboard"], ["tournaments", "Tournaments", "trophy"],
+        ["dashboard", "Dashboard", "layout-dashboard"], ["tournaments", "Tournaments", "trophy"],
         ["teams", "Teams", "users-round"], ["groups", "Groups", "network"],
         ["matches", "Matches", "calendar-days"], ["results", "Results", "medal"]
     ];
@@ -18,12 +18,13 @@ const Hub = (() => {
     const link = (page, id) => `${page}.html${id ? "?tournament=" + Number(id) : ""}`;
     const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
     const sportTile = sport => {
-        const key = sports.includes(sport) ? sport.toLowerCase() : "trophy";
-        return `<span class="tile ${key}">${icon(key)}</span>`;
+        const key = sport.toLowerCase();
+        if (!sports.some(name => name.toLowerCase() === key)) return `<span class="court">${icon("trophy")}</span>`;
+        return `<span class="court court-${key}" aria-hidden="true"><svg viewBox="0 0 92 64"><use href="assets/courts.svg#${key}"/></svg></span>`;
     };
     const avatar = team => {
         const letters = team.name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join("");
-        return `<span aria-hidden="true" class="avatar tone-${team.id % 5}">${esc(letters.toUpperCase())}</span>`;
+        return `<span aria-hidden="true" class="avatar">${esc(letters.toUpperCase())}</span>`;
     };
     const status = key => `<span class="status ${esc(key)}">${esc(key[0].toUpperCase() + key.slice(1))}</span>`;
     const action = (name, label, id, glyph = name) =>
@@ -112,28 +113,51 @@ const Hub = (() => {
     const time = value => value ? parse(value).toLocaleTimeString("en-US", {
         hour:"numeric", minute:"2-digit", hour12:preference("time") !== "24"
     }) : "";
+    function standingsTable(teams, results) {
+        const stats = new Map(teams.map(t => [t.id,{...t,w:0,d:0,l:0}]));
+        for (const r of results) {
+            const first = stats.get(r.team1_id), second = stats.get(r.team2_id);
+            if (!first || !second) continue;
+            if (r.outcome === "draw") { first.d++; second.d++; }
+            else if (r.outcome === "team1_win") { first.w++; second.l++; }
+            else { second.w++; first.l++; }
+        }
+        const rows = [...stats.values()].sort((a,b) => b.w-a.w || b.d-a.d || a.name.localeCompare(b.name));
+        return `<table><thead><tr><th>Team</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th></tr></thead>
+            <tbody>${rows.map(t => `<tr><td><div class="entity">${avatar(t)}<strong>${esc(t.name)}</strong></div></td>
+                <td>${t.w+t.d+t.l}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td></tr>`).join("")}</tbody></table>
+            <p>Sorted by wins, then draws.</p>`;
+    }
+
+    const shared = { $, page, params, esc, icon, formats, link, count, sportTile, avatar, status,
+        empty, loading, parse, date, time, standingsTable, paginate };
+    if (!document.body.hasAttribute("data-workspace")) return shared;
+    const user = Workspace.user;
+    if (user.role === "admin") pages.push(["admin","Users & access","user-round-plus"]);
     const today = new Date();
-    const name = preference("name", "SportsHub");
+    const name = preference("name", user.name);
     const initials = name === "SportsHub" ? "SH" : name.trim().split(/\s+/).map(s => s[0]).slice(0,2).join("").toUpperCase();
     document.body.insertAdjacentHTML("afterbegin", `
         <a class="skip" href="#main">Skip to content</a>
         <aside class="sidebar" id="sidebar" aria-label="Workspace">
             <div class="sidebar-panel">
                 <div class="sidebar-header">
-                    <a href="index.html" class="brand"><img width="32" height="30" src="assets/brand.svg" alt="">SportsHub</a>
+                    <a href="dashboard.html" class="brand"><img width="32" height="30" src="assets/brand.svg" alt="">SportsHub</a>
                     <button class="icon-btn" id="closeSidebar" aria-label="Close sidebar" title="Close sidebar" aria-controls="sidebar">${icon("panel-left")}${icon("x")}</button>
                 </div>
-                <span class="nav-label">Workspace</span>
-                <nav>${pages.map(([key, label, glyph]) => `<a href="${key}.html" ${key === page ? 'aria-current="page"' : ""}>${icon(glyph)}${label}</a>`).join("")}</nav>
+                <span class="nav-label">${user.role === "admin" ? "Administrator" : "Organizer"}</span>
+                <nav>${pages.map(([key, label, glyph]) => `<a href="${key}.html" ${key === page ? 'aria-current="page"' : ""}>${icon(glyph)}${label}</a>`).join("")}
+                    <a class="portal-link" href="index.html">${icon("arrow-left")}Public site</a>
+                    <button id="signOut">${icon("log-out")}Sign out</button>
+                </nav>
             </div>
-            <div class="track" aria-hidden="true"></div>
         </aside>
         <div id="shade" hidden></div>
         <header class="topbar">
             <button class="icon-btn" id="toggle" aria-label="Open sidebar" title="Open sidebar" aria-controls="sidebar">${icon("panel-left")}${icon("menu")}</button>
             <span class="rule"></span>
             <button class="find" id="find" aria-label="Search SportsHub">${icon("search")}<span>Search SportsHub…</span><kbd>${/Mac/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd></button>
-            <a class="mobile-brand" href="index.html">SportsHub</a>
+            <a class="mobile-brand" href="dashboard.html">SportsHub</a>
             <div class="today">${icon("calendar-days")}${today.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}</div>
             <span class="rule"></span>
             <button class="icon-btn" id="bell" aria-label="Recent activity" title="Recent activity">${icon("bell")}</button>
@@ -239,9 +263,8 @@ const Hub = (() => {
         return form({title, id:"confirmForm", fields:`<p>${esc(message)}</p>`, submit, save, danger});
     }
 
-    async function recent(teams, tournaments, matches) {
-        const ids = new Set(matches.filter(m => m.outcome).map(m => m.tournament_id));
-        const results = (await Promise.all([...ids].map(id => API.getResults(id)))).flat();
+    function recent(teams, tournaments, matches) {
+        const results = matches.filter(m => m.outcome);
         return [
             ...results.map(r => ({stamp:r.recorded_at, icon:"medal", label:`${r.team1_name} ${r.team1_score}–${r.team2_score} ${r.team2_name}`, verb:"Result recorded", url:link("results", r.tournament_id)})),
             ...teams.slice().reverse().map(t => ({stamp:t.created_at, icon:"users-round", label:t.name, verb:"Team registered", url:`teams.html?q=${encodeURIComponent(t.name)}`})),
@@ -259,14 +282,27 @@ const Hub = (() => {
         const dialog = modal("Recent activity", `<div class="modal-content">${loading}</div>`);
         const target = dialog.lastElementChild;
         try {
-            const events = await recent(...await Promise.all([API.getTeams(), API.getTournaments(), API.getAllMatches()]));
+            const events = recent(...await Promise.all([API.getTeams(), API.getTournaments(), API.getMatchFeed()]));
             target.innerHTML = timeline(events.slice(0, 50));
         } catch (error) { target.textContent = error.message; }
     }
+    $("signOut").onclick = async () => {
+        $("signOut").disabled = true;
+        try {
+            await API.auth("logout");
+            try { localStorage.setItem("sh-auth-change", String(Date.now())); } catch {}
+            location.replace("index.html");
+        } catch (error) {
+            if (document.body.classList.contains("drawer")) toggleNav(false);
+            toast(error.message, true);
+            $("signOut").disabled = false;
+        }
+    };
     $("bell").onclick = activity;
     $("find").onclick = search;
     $("preferences").onclick = () => {
         const prefs = form({title:"Workspace preferences", id:"settingsForm", fields:`
+            <div><strong>${esc(user.name)}</strong><small>${esc(user.email)} · ${esc(user.role)}</small></div>
             <label>Workspace name<input id="workspace" maxlength="50" value="${esc(name)}" required autofocus></label>
             <label>Time format<select id="clock"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
             <p>These preferences apply to this browser.</p>`, submit:"Save preferences", save: () => {
@@ -299,7 +335,6 @@ const Hub = (() => {
             render();
         } catch (error) { target.insertAdjacentHTML("afterend", `<p class="form-error">${esc(error.message)}</p>`); }
     }
-    return { $, page, params, esc, icon, formats, link, count, sportTile, avatar, status, action,
-        empty, noTournaments, loading, fill, report, init, loader, options, sportOptions, tournamentOptions,
-        paginate, parse, date, time, toast, modal, form, confirm, recent, timeline, activity };
+    return { ...shared, action, noTournaments, fill, report, init, loader, options, sportOptions,
+        tournamentOptions, toast, modal, form, confirm, recent, timeline, activity };
 })();
