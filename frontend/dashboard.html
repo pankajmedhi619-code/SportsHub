@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body hidden data-workspace data-page="dashboard">
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <h1>Dashboard</h1>
+            <button id="newTournament" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>New tournament</button>
+        </header>
+        <div id="notice" role="alert" hidden></div>
+        <section class="metrics card" aria-label="Workspace totals">
+            <a class="metric" href="tournaments.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trophy"/></svg>Tournaments</span>
+                <strong id="totalTournaments">—</strong>
+                <small id="tournamentsSummary"></small>
+            </a>
+            <a class="metric" href="teams.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#users-round"/></svg>Teams</span>
+                <strong id="totalTeams">—</strong>
+                <small id="teamsSummary"></small>
+            </a>
+            <a class="metric" href="groups.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#network"/></svg>Groups</span>
+                <strong id="totalGroups">—</strong>
+                <small id="groupsSummary"></small>
+            </a>
+            <a class="metric" href="matches.html">
+                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-days"/></svg>Matches</span>
+                <strong id="totalMatches">—</strong>
+                <small id="matchesSummary"></small>
+            </a>
+        </section>
+        <a id="scoreReminder" class="score-reminder" hidden></a>
+        <div class="dashboard">
+            <section class="card overview">
+                <div class="card-head"><h2>Recent tournaments</h2><a class="link" href="tournaments.html">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a></div>
+                <table class="records">
+                <thead><tr><th scope="col">Tournament</th><th scope="col">Format</th><th scope="col">Status</th><th scope="col"><span class="sr">Details</span></th></tr></thead>
+                <tbody id="tournamentList"><tr><td colspan="4"><div class="loading" role="status">Loading…</div></td></tr></tbody>
+            </table>
+            </section>
+            <section class="card quick">
+                <div class="card-head"><h2>Quick actions</h2></div>
+                <div class="shortcuts">
+                    <a href="teams.html?new=1"><span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#user-round-plus"/></svg></span>Add team<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+                    <a href="groups.html"><span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#network"/></svg></span>Generate groups<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+                    <a href="matches.html?new=1"><span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-plus"/></svg></span>Schedule match<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+                    <a href="results.html?record=1"><span class="shortcut-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#medal"/></svg></span>Record result<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+                </div>
+            </section>
+            <section class="card">
+                <div class="card-head"><h2><span id="fixturesTitle">Upcoming matches</span></h2><a class="link" href="matches.html">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a></div>
+                <div id="fixtures"><div class="loading" role="status">Loading…</div></div>
+            </section>
+            <section class="card activity">
+                <div class="card-head"><h2>Recent activity</h2><button class="link" id="allActivity">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></button></div>
+                <div id="activity"><div class="loading" role="status">Loading…</div></div>
+            </section>
+        </div>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/workspace.js"></script>
+</body>
+</html>

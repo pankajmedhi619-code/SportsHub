@@ -1,6 +1,33 @@
 (() => {
     "use strict";
-    const { $, esc, icon, date, time, parse, link, empty, init, recent, timeline } = Hub;
+    const { $, esc, icon, date, time, parse, link, empty, count, recent, timeline } = Hub;
+    function totals(tournaments, teams, groups, matches) {
+        $("totalTeams").textContent = teams.length;
+        $("totalGroups").textContent = groups.length;
+        $("totalMatches").textContent = matches.length;
+        $("totalTournaments").textContent = tournaments.length;
+        const sports = new Set(teams.map(t => t.sport));
+        const assigned = new Set(groups.flatMap(g => g.teams.map(t => t.id)));
+        const results = matches.filter(m => m.outcome);
+        $("tournamentsSummary").textContent = tournaments.filter(t => t.status === "ongoing").length + " ongoing";
+        $("teamsSummary").textContent = count(sports.size, "sport");
+        $("groupsSummary").textContent = count(assigned.size, "team") + " assigned";
+        $("matchesSummary").textContent = count(results.length, "result") + " posted";
+    }
+    function scoreReminder(matches) {
+        // A scheduled start time does not tell us when a match has finished.
+        const today = new Date().setHours(0,0,0,0);
+        const past = matches.filter(m => !m.outcome && m.status !== "ongoing" &&
+            m.match_date && parse(m.match_date) < today).sort((a,b) => b.match_date.localeCompare(a.match_date));
+        const target = $("scoreReminder");
+        target.hidden = !past.length;
+        if (!past.length) return;
+        const match = past[0];
+        target.href = link("results", match.tournament_id) + "&match=" + match.id;
+        target.innerHTML = `${icon("calendar-days")}<span><strong>${past.length} past ${past.length === 1 ? "fixture" : "fixtures"} without scores</strong>
+            <span class="reminder-match">${esc(match.team1_name)} vs ${esc(match.team2_name)} · ${date(match.match_date)}</span></span>
+            <span class="link">Record score ${icon("arrow-right")}</span>`;
+    }
     function fixtures(matches, tournaments) {
         const now = new Date();
         const scheduled = matches.filter(m => m.status === "scheduled");
@@ -33,21 +60,18 @@
         const request = ++version;
         try {
             const [tournaments,teams,groups,matches] = await Promise.all([
-                API.getTournaments(), API.getTeams(), API.getAllGroups(), API.getAllMatches()
+                API.getTournaments(), API.getTeams(), API.getAllGroups(), API.getMatchFeed()
             ]);
             if (version !== request) return;
-            $("totalTeams").textContent = teams.length;
-            $("totalGroups").textContent = groups.length;
-            $("totalMatches").textContent = matches.length;
-            $("totalTournaments").textContent = tournaments.length;
+            totals(tournaments, teams, groups, matches);
+            scoreReminder(matches);
             Tournaments.overview(tournaments,load);
             $("newTournament").disabled = false;
             fixtures(matches,tournaments);
-            init(async () => {
-                const events = await recent(teams,tournaments,matches);
-                if (request === version) $("activity").innerHTML = timeline(events.slice(0,4));
-            }, $("activity"));
+            $("activity").innerHTML = timeline(recent(teams,tournaments,matches).slice(0,4));
         } catch (error) {
+            if (request !== version) return;
+            $("scoreReminder").hidden = true;
             for (const id of ["activity","fixtures","tournamentList"]) Hub.fill($(id), empty("circle-alert","Data unavailable"));
             Hub.report(error);
         }
