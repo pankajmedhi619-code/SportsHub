@@ -3,73 +3,120 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard · SportsHub</title>
+    <title>SportsHub · Tournaments, fixtures and scores</title>
+    <meta name="description" content="Find your tournament, check fixtures and follow scores and standings. Organizers can register teams, draw balanced groups and publish results with SportsHub.">
     <link rel="icon" href="assets/brand.svg">
     <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/public.css">
+    <link rel="stylesheet" href="css/home.css">
 </head>
-<body data-page="index">
-    <main id="main" tabindex="-1">
-        <header class="page-head">
-            <div>
-                <h1>Dashboard</h1>
-                <p>An overview of your tournaments and activity.</p>
+<body class="public" data-page="public">
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="site-bar">
+            <a href="index.html" class="site-brand"><img src="assets/brand.svg" width="36" height="36" alt="">SportsHub</a>
+            <div class="site-nav" aria-label="Tournament center" role="navigation">
+                <a href="index.html" data-view="home">Home</a>
+                <a href="?view=directory" data-view="directory">Tournaments</a>
+                <a href="?view=matches" data-view="matches">Fixtures</a>
+                <a href="?view=results" data-view="results">Results</a>
             </div>
-            <button id="newTournament" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>New tournament</button>
-        </header>
-        <div id="notice" role="alert" hidden></div>
-        <section class="metrics" aria-label="Workspace totals">
-            <a class="card metric" href="tournaments.html">
-                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#trophy"/></svg>Tournaments</span>
-                <strong id="totalTournaments">—</strong>
-                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#tournaments"/></svg>
-            </a>
-            <a class="card metric" href="teams.html">
-                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#users-round"/></svg>Teams</span>
-                <strong id="totalTeams">—</strong>
-                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#teams"/></svg>
-            </a>
-            <a class="card metric" href="groups.html">
-                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#network"/></svg>Groups</span>
-                <strong id="totalGroups">—</strong>
-                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#groups"/></svg>
-            </a>
-            <a class="card metric" href="matches.html">
-                <span><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-days"/></svg>Matches</span>
-                <strong id="totalMatches">—</strong>
-                <svg class="metric-art" aria-hidden="true"><use href="assets/sports.svg#matches"/></svg>
-            </a>
-        </section>
-        <div class="dashboard">
-            <section class="card overview">
-                <div class="card-head"><h2>Tournaments</h2><a class="link" href="tournaments.html">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a></div>
-                <table class="records">
-                <thead><tr><th scope="col">Tournament</th><th scope="col">Format</th><th scope="col">Status</th><th scope="col"><span class="sr">Details</span></th></tr></thead>
-                <tbody id="tournamentList"><tr><td colspan="4"><div class="loading" role="status">Loading…</div></td></tr></tbody>
-            </table>
-            </section>
-            <section class="card quick">
-                <div class="card-head"><h2>Quick actions</h2></div>
-                <div class="shortcuts">
-                    <a href="teams.html?new=1"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#user-round-plus"/></svg></span>Add team<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
-                    <a href="groups.html"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#network"/></svg></span>Generate groups<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
-                    <a href="matches.html?new=1"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#calendar-plus"/></svg></span>Schedule match<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
-                    <a href="results.html?record=1"><span class="tile"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#medal"/></svg></span>Record result<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-right"/></svg></a>
+            <a href="login.html" class="btn" id="account"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#account"/></svg><span>Organizer login</span></a>
+        </div>
+    </header>
+    <main id="main" tabindex="-1">
+        <div id="landing" hidden>
+            <section class="welcome" aria-labelledby="headline">
+                <div class="match-photo" aria-hidden="true"></div>
+                <div class="home-width">
+                    <h1 id="headline">Find your tournament</h1>
+                    <p>Check match times, results and team standings.</p>
+                    <form class="tournament-search" role="search" action="index.html">
+                        <input type="hidden" name="view" value="directory">
+                        <label>
+                            <span class="sr">Tournament name or sport</span>
+                            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg>
+                            <input id="homeSearch" name="q" type="search" placeholder="Tournament name or sport" maxlength="150" enterkeyhint="search">
+                        </label>
+                        <button type="submit" class="btn primary">Search</button>
+                    </form>
                 </div>
             </section>
-            <section class="card">
-                <div class="card-head"><h2><span id="fixturesTitle">Upcoming matches</span></h2><a class="link" href="matches.html">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a></div>
-                <div id="fixtures"><div class="loading" role="status">Loading…</div></div>
-            </section>
-            <section class="card activity">
-                <div class="card-head"><h2>Recent activity</h2><button class="link" id="allActivity">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></button></div>
-                <div id="activity"><div class="loading" role="status">Loading…</div></div>
+            <div class="home-width match-centre">
+                <section class="lineup" aria-labelledby="lineupTitle">
+                    <header class="section-title">
+                        <h2 id="lineupTitle">Tournaments</h2>
+                        <a href="?view=directory" class="link" aria-label="View all tournaments">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+                    </header>
+                    <div id="featured"><div class="loading" role="status">Loading tournaments…</div></div>
+                </section>
+                <section class="match-feed" aria-label="Match updates">
+                    <header class="section-title">
+                        <div class="feed-switch" role="group" aria-label="Show match updates">
+                            <button id="resultsTab" aria-pressed="true" aria-controls="latest">Latest results</button>
+                            <button id="fixturesTab" aria-pressed="false" aria-controls="schedule">Fixtures</button>
+                        </div>
+                        <a href="?view=results" class="link" id="allUpdates" aria-label="View all results">View all <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+                    </header>
+                    <div id="latest"><div class="loading" role="status">Loading results…</div></div>
+                    <div id="schedule" hidden><div class="loading" role="status">Loading fixtures…</div></div>
+                </section>
+            </div>
+            <section id="organizers" aria-labelledby="organizerTitle">
+                <div class="home-width">
+                    <div>
+                        <h2 id="organizerTitle">Run a tournament with SportsHub</h2>
+                        <p id="accessNote">Register teams, draw balanced groups and publish fixtures and results. An administrator reviews new organizer requests.</p>
+                    </div>
+                    <div class="organizer-links">
+                        <a class="btn" id="requestAccess" href="login.html?register"><span>Request organizer access</span> <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#arrow-right"/></svg></a>
+                        <a class="link" href="login.html" id="organizeLink">Sign in</a>
+                    </div>
+                </div>
             </section>
         </div>
+        <div id="publicError" role="alert" hidden></div>
+        <section id="directory" hidden>
+            <header class="page-head">
+                <h1>Tournaments</h1>
+                <div class="filters">
+                    <label class="search"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg>
+                        <input type="search" id="lookup" aria-label="Search tournaments by name or sport" placeholder="Name or sport" maxlength="150">
+                    </label>
+                    <select id="status" aria-label="Tournament status">
+                        <option value="">All statuses</option>
+                        <option value="ongoing">Ongoing</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+            </header>
+            <div class="card">
+                <div class="directory-caption"><span id="directoryCount" role="status"></span><button type="button" class="link" id="resetFilters" hidden>Clear filters</button></div>
+                <div id="competitions"></div>
+            </div>
+        </section>
+        <section id="competition" hidden>
+            <a class="link" href="?view=directory" id="backToDirectory"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#chevron-left"/></svg>All tournaments</a>
+            <header class="page-head">
+                <div><h1 id="eventTitle"></h1><div id="eventMeta"></div></div>
+                <select id="tournament" aria-label="Choose tournament"></select>
+            </header>
+            <div id="sections" class="site-nav" role="navigation" aria-label="Tournament sections"></div>
+            <div id="details"></div>
+        </section>
+        <div id="loading" class="loading" role="status">Loading tournaments…</div>
     </main>
+    <footer class="home-width home-footer">
+        <a href="index.html" class="site-brand"><img src="assets/brand.svg" width="30" height="30" alt="">SportsHub</a>
+        <a href="?view=directory">Tournaments</a>
+        <a href="?view=matches">Fixtures</a>
+        <a href="?view=results">Results</a>
+        <a href="login.html" id="footerAccount">Organizer login</a>
+    </footer>
     <script src="js/api.js"></script>
     <script src="js/ui.js"></script>
-    <script src="js/tournaments.js"></script>
-    <script src="js/dashboard.js"></script>
+    <script src="js/public.js"></script>
 </body>
 </html>

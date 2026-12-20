@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Playing surfaces use the same scale, with markings cropped at the touchlines. -->
+  <symbol id="football" viewBox="0 0 92 64">
+    <rect x="5" y="5" width="82" height="54"/>
+    <path d="M46 5v54M5 16h13v32H5m0-23h5v14H5m82-23H74v32h13m0-23h-5v14h5M18 25q6 7 0 14m56-14q-6 7 0 14"/>
+    <circle cx="46" cy="32" r="10"/><circle cx="46" cy="32" r=".85"/>
+    <path d="M5 9q4 0 4-4m74 0q0 4 4 4m0 46q-4 0-4 4M9 59q0-4-4-4"/>
+  </symbol>
+  <symbol id="basketball" viewBox="0 0 92 64">
+    <rect x="4" y="6" width="84" height="52"/>
+    <circle cx="46" cy="32" r="7"/>
+    <path d="M46 6v52M4 12h10a20 20 0 0 1 0 40H4m84-40H78a20 20 0 0 0 0 40h10"/>
+    <path d="M4 24h18v16H4m84-16H70v16h18M8 28v8m76-8v8"/>
+    <circle cx="22" cy="32" r="6"/><circle cx="70" cy="32" r="6"/>
+  </symbol>
+  <symbol id="cricket" viewBox="0 0 92 64">
+    <ellipse cx="46" cy="32" rx="39" ry="27"/>
+    <ellipse cx="46" cy="32" rx="28" ry="18" stroke-dasharray="2.5 2"/>
+    <path d="M30 25h32v14H30zM34 23v18m24-18v18M30 30h-3v4h3m32-4h3v4h-3"/>
+  </symbol>
+  <symbol id="volleyball" viewBox="0 0 92 64">
+    <path d="M4 11h84v42H4zM32 11v42m28-42v42M46 6v52" />
+    <path d="M43 11v42m6-42v42" stroke-dasharray="2 2"/>
+  </symbol>
+  <symbol id="badminton" viewBox="0 0 92 64">
+    <path d="M4 11h84v42H4zM31 11v42m30-42v42M46 6v52M10 11v42m72-42v42M4 15h84M4 49h84M4 32h27m30 0h27"/>
+  </symbol>
+</svg>
