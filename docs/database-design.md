@@ -8,7 +8,7 @@ Think of the database like a set of Excel sheets. Each sheet (table) stores one 
 
 ## ER Diagram
 
-> The diagram below shows all 7 tables and how they are connected to each other.
+The diagram covers the seven sports tables. Five additional tables handle [accounts, permissions and score history](#accounts-permissions-and-score-history).
 
 ```mermaid
 erDiagram
@@ -78,7 +78,7 @@ erDiagram
     GROUPS ||--o{ MATCHES : "within"
     TEAMS ||--o{ MATCHES : "team1"
     TEAMS ||--o{ MATCHES : "team2"
-    MATCHES ||--|| RESULTS : "has"
+    MATCHES ||--o| RESULTS : "has"
     TEAMS ||--o{ RESULTS : "winner"
 ```
 
@@ -204,6 +204,20 @@ After a match is played, the score and winner are stored here. Every match has a
 
 ---
 
+## Accounts, permissions and score history
+
+[The migration](../database/access-control.sql) adds the following tables to an existing installation. See the [setup steps](../README.md) before enabling organizer accounts.
+
+| Table | Purpose |
+| --- | --- |
+| `users` | Stores each account's unique email, display name, password hash, role and approval status. A change to `session_version` invalidates prior sessions. |
+| `tournament_organizers` | Connects organizers to the tournaments they create or receive from an administrator. Both IDs form the primary key. Existing tournaments start without organizer assignments. |
+| `team_owners` | Identifies who created a team. When a team has no tournaments, its creator and administrators can manage it. Enrolled teams require management rights in every linked tournament for edits and deletion. |
+| `score_history` | Stores the previous and new scores, recorder, timestamp and a snapshot of the tournament and participants. The recorder references `users`. The event and match IDs are historical values so deleting a match preserves its history. |
+| `auth_attempts` | Tracks login and registration limits with hashed keys and a 15-minute window. |
+
+PHP checks write permissions and saves changes in the same transaction. Saving a score updates the match status, upserts the current result and adds a history entry. If a step fails, the transaction rolls back.
+
 ## How the Tables Connect (Relationships)
 
 | Relationship | Type | Simple Explanation |
@@ -213,14 +227,14 @@ After a match is played, the score and winner are stored here. Every match has a
 | Group → Teams | Many-to-Many via `group_members` | Many teams in many groups |
 | Tournament → Matches | One-to-Many | One tournament has many matches |
 | Group → Matches | One-to-Many | One group has multiple matches (nullable) |
-| Match → Result | One-to-One | Each match has exactly one result |
+| Match → Result | One-to-zero-or-one | Each match has at most one current result |
 
 ---
 
 ## Flow of Data (How everything works together)
 
 ```
-1. Admin creates a Tournament
+1. An administrator or approved organizer creates a tournament
         ↓
 2. Teams register and join the Tournament  (tournament_teams)
         ↓
@@ -228,7 +242,7 @@ After a match is played, the score and winner are stored here. Every match has a
         ↓
 4. Matches are generated for each group  (matches)
         ↓
-5. Scores are entered after each match  (results)
+5. An authorized organizer or administrator saves the score  (results + score_history)
         ↓
 6. Winner is determined from results
 ```
