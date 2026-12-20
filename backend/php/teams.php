@@ -1,120 +1,68 @@
 <?php
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, DELETE');
-header('Access-Control-Allow-Headers: Content-Type');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit;
-}
-
-require_once 'db.php';
+require_once __DIR__ . '/access.php';
 $pdo = getConnection();
+$actor = sportsAccess($pdo);
 $method = $_SERVER['REQUEST_METHOD'];
 
-function sendResponse($status, $message, $data = null, $code = 200) {
-    http_response_code($code);
-    $res = ['status' => $status, 'message' => $message];
-    if ($data !== null) {
-        $res['data'] = $data;
-    }
-    echo json_encode($res);
-    exit;
-}
-
-try {
 if ($method === 'GET') {
-    if (isset($_GET['id'])) {
-        $stmt = $pdo->prepare("SELECT * FROM teams WHERE id = ?");
-        $stmt->execute([$_GET['id']]);
-        $team = $stmt->fetch();
-        if (!$team) {
-            sendResponse('error', 'Team not found', null, 404);
-        }
-        sendResponse('success', 'Team found', $team);
+    $id = isset($_GET['id']) ? positiveId($_GET['id']) : null;
+    $tournament = !$id && isset($_GET['tournament_id']) ? positiveId($_GET['tournament_id']) : null;
+    if ($tournament && $actor) requireTournament($actor, $tournament);
+    $conditions = [];
+    $args = [];
+    if ($id) {
+        $conditions[] = 't.id = ?';
+        $args[] = $id;
     }
-
-    if (isset($_GET['tournament_id'])) {
-        $stmt = $pdo->prepare("SELECT t.* FROM teams t 
-                               JOIN tournament_teams tt ON t.id = tt.team_id 
-                               WHERE tt.tournament_id = ?");
-        $stmt->execute([$_GET['tournament_id']]);
-        sendResponse('success', 'Teams list', $stmt->fetchAll());
+    if ($tournament) {
+        $conditions[] = 'EXISTS (SELECT 1 FROM tournament_teams tt WHERE tt.team_id = t.id AND tt.tournament_id = ?)';
+        $args[] = $tournament;
+    } elseif (!$actor) {
+        $conditions[] = 'EXISTS (SELECT 1 FROM tournament_teams tt WHERE tt.team_id = t.id)';
     }
-
-    $stmt = $pdo->query("SELECT * FROM teams ORDER BY id ASC");
-    sendResponse('success', 'Teams list', $stmt->fetchAll());
+    $where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) : '';
+    $stmt = $pdo->prepare("SELECT t.* FROM teams t $where ORDER BY t.id");
+    $stmt->execute($args);
+    $rows = $stmt->fetchAll();
+    if ($actor && $actor['role'] !== 'admin') {
+        $rights = teamRights($pdo, $actor);
+        $rows = array_values(array_filter($rows, fn($t) => !empty($rights[$t['id']]['visible'])));
+        foreach ($rows as &$row) $row['editable'] = $rights[$row['id']]['editable'];
+        unset($row);
+    }
+    if ($id && !$rows) rejectRequest(404, 'Team not found.');
+    sendResponse('success', $id ? 'Team found' : 'Teams list', $id ? $rows[0] : $rows);
 }
 
-if ($method === 'POST') {
-    $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
-
-    if (isset($data['action']) && $data['action'] === 'delete') {
-        $id = $data['id'] ?? $_GET['id'] ?? null;
-        if (!$id) {
-            sendResponse('error', 'Team ID required', null, 400);
-        }
-        $stmt = $pdo->prepare("DELETE FROM teams WHERE id = ?");
-        $stmt->execute([$id]);
-        sendResponse('success', 'Team deleted');
-    }
-
-    $name = trim($data['name'] ?? '');
-    $sport = trim($data['sport'] ?? '');
-    $tournamentId = $data['tournament_id'] ?? null;
-
-    if (empty($name) || empty($sport)) {
-        sendResponse('error', 'Name and sport are required', null, 400);
-    }
-
-    $check = $pdo->prepare("SELECT id FROM teams WHERE LOWER(name) = LOWER(?)");
-    $check->execute([$name]);
-    if ($check->fetch()) {
-        sendResponse('error', 'Team name already exists', null, 400);
-    }
-
-    if ($tournamentId) {
-        $tCheck = $pdo->prepare("SELECT id FROM tournaments WHERE id = ?");
-        $tCheck->execute([$tournamentId]);
-        if (!$tCheck->fetch()) {
-            sendResponse('error', 'Tournament not found', null, 404);
-        }
-    }
-
-    $stmt = $pdo->prepare("INSERT INTO teams (name, sport) VALUES (?, ?)");
-    $stmt->execute([$name, $sport]);
-    $teamId = $pdo->lastInsertId();
-
-    if ($tournamentId) {
-        $link = $pdo->prepare("INSERT INTO tournament_teams (tournament_id, team_id) VALUES (?, ?)");
-        $link->execute([$tournamentId, $teamId]);
-    }
-
-    sendResponse('success', 'Team added', ['id' => $teamId, 'name' => $name, 'sport' => $sport], 201);
-}
-
-if ($method === 'DELETE') {
-    $id = $_GET['id'] ?? null;
-
-    if (!$id) {
-        $data = json_decode(file_get_contents('php://input'), true);
-        $id = $data['id'] ?? null;
-    }
-
-    if (!$id) {
-        sendResponse('error', 'Team ID required', null, 400);
-    }
-
-    $stmt = $pdo->prepare("DELETE FROM teams WHERE id = ?");
-    $stmt->execute([$id]);
-
+if (!in_array($method, ['POST', 'DELETE'], true)) rejectRequest(405, 'Method not allowed.');
+$data = getJsonInput();
+if ($method === 'DELETE' || ($data['action'] ?? '') === 'delete') {
+    $id = requireTeam($pdo, $actor, $_GET['id'] ?? $data['id'] ?? null);
+    $pdo->prepare('DELETE FROM teams WHERE id = ?')->execute([$id]);
     sendResponse('success', 'Team deleted');
 }
 
-sendResponse('error', 'Method not allowed', null, 405);
-} catch (Throwable $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-    sendResponse('error', 'Server error: ' . $e->getMessage(), null, 500);
+$name = is_string($data['name'] ?? null) ? trim($data['name']) : '';
+$sport = is_string($data['sport'] ?? null) ? trim($data['sport']) : '';
+if ($name === '' || $sport === '' || mb_strlen($name) > 100 || mb_strlen($sport) > 50) {
+    rejectRequest(400, 'Enter a team name and sport.');
 }
+$tournament = $data['tournament_id'] ?? null;
+if ($tournament !== null && $tournament !== '') {
+    $tournament = requireTournament($actor, $tournament);
+    $check = $pdo->prepare('SELECT id FROM tournaments WHERE id = ?');
+    $check->execute([$tournament]);
+    if (!$check->fetch()) rejectRequest(404, 'Tournament not found.');
+}
+try {
+    $pdo->prepare('INSERT INTO teams (name, sport) VALUES (?, ?)')->execute([$name, $sport]);
+} catch (PDOException $error) {
+    if (($error->errorInfo[1] ?? null) === 1062) rejectRequest(409, 'Team name already exists.');
+    throw $error;
+}
+$id = $pdo->lastInsertId();
+$pdo->prepare('INSERT INTO team_owners (team_id, user_id) VALUES (?, ?)')->execute([$id, $actor['id']]);
+if ($tournament) {
+    $pdo->prepare('INSERT INTO tournament_teams (tournament_id, team_id) VALUES (?, ?)')->execute([$tournament, $id]);
+}
+sendResponse('success', 'Team added', compact('id', 'name', 'sport'), 201);

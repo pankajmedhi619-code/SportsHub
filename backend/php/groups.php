@@ -1,29 +1,9 @@
 <?php
-header('Content-Type: application/json');
-header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE');
-header('Access-Control-Allow-Headers: Content-Type');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    exit;
-}
-
-require_once 'db.php';
+require_once __DIR__ . '/access.php';
 $pdo = getConnection();
+$actor = sportsAccess($pdo);
 $method = $_SERVER['REQUEST_METHOD'];
 
-function sendResponse($status, $message, $data = null, $code = 200) {
-    http_response_code($code);
-    $res = ['status' => $status, 'message' => $message];
-    if ($data !== null) {
-        $res['data'] = $data;
-    }
-    echo json_encode($res);
-    exit;
-}
-
-// Fetch groups
-try {
 if ($method === 'GET') {
     // get group by id with its teams
     if (isset($_GET['id'])) {
@@ -44,6 +24,7 @@ if ($method === 'GET') {
                                       WHERE gm.group_id = ? 
                                       ORDER BY tm.id ASC");
         $membersStmt->execute([$groupId]);
+        if ($actor) requireTournament($actor, $group['tournament_id']);
         $group['teams'] = $membersStmt->fetchAll();
 
         sendResponse('success', 'Group found', $group);
@@ -51,7 +32,8 @@ if ($method === 'GET') {
 
     // get all groups for a tournament
     if (isset($_GET['tournament_id'])) {
-        $tournamentId = (int)$_GET['tournament_id'];
+        $tournamentId = positiveId($_GET['tournament_id']);
+        if ($actor) requireTournament($actor, $tournamentId);
 
         $tCheck = $pdo->prepare("SELECT id, name FROM tournaments WHERE id = ?");
         $tCheck->execute([$tournamentId]);
@@ -87,7 +69,7 @@ if ($method === 'GET') {
     $stmt = $pdo->query("SELECT g.*, t.name AS tournament_name FROM groups g 
                          JOIN tournaments t ON g.tournament_id = t.id 
                          ORDER BY g.id DESC");
-    $allGroups = $stmt->fetchAll();
+    $allGroups = tournamentRows($actor, $stmt->fetchAll());
 
     $memberStmt = $pdo->prepare("SELECT tm.id, tm.name, tm.sport 
                                  FROM group_members gm 
@@ -104,13 +86,21 @@ if ($method === 'GET') {
 }
 
 // Save groups (from DSU algorithm or manual)
-if ($method === 'POST') {
-    $data = json_decode(file_get_contents('php://input'), true) ?? $_POST;
+if (in_array($method, ['POST', 'PUT', 'DELETE'], true)) {
+    $data = getJsonInput();
+    // Alternate HTTP verbs share the same resource checks as POST.
+    if ($method === 'PUT') {
+        $data['action'] = 'update';
+    } elseif ($method === 'DELETE') {
+        $data = $_GET + $data;
+        $data['action'] = ($_GET['action'] ?? '') === 'remove_member'
+            ? 'remove_member' : (isset($_GET['tournament_id']) ? 'clear' : 'delete');
+    }
 
     // add a single team to an existing group
     if (isset($data['action']) && $data['action'] === 'add_member') {
-        $tournamentId = $data['tournament_id'] ?? null;
-        $groupId = $data['group_id'] ?? null;
+        $tournamentId = requireTournament($actor, $data['tournament_id'] ?? null);
+        $groupId = requireResource($pdo, $actor, 'group', $data['group_id'] ?? null);
         $teamId = $data['team_id'] ?? null;
 
         if (!$tournamentId || !$groupId || !$teamId) {
@@ -149,7 +139,7 @@ if ($method === 'POST') {
 
     // update group name (POST fallback for hosts blocking PUT)
     if (isset($data['action']) && $data['action'] === 'update') {
-        $id = $_GET['id'] ?? $data['id'] ?? null;
+        $id = requireResource($pdo, $actor, 'group', $_GET['id'] ?? $data['id'] ?? null);
         $groupName = trim($data['group_name'] ?? $data['name'] ?? '');
 
         if (!$id || empty($groupName)) {
@@ -182,7 +172,7 @@ if ($method === 'POST') {
 
     // remove member (POST fallback for hosts blocking DELETE)
     if (isset($data['action']) && $data['action'] === 'remove_member') {
-        $groupId = $data['group_id'] ?? $_GET['group_id'] ?? null;
+        $groupId = requireResource($pdo, $actor, 'group', $data['group_id'] ?? $_GET['group_id'] ?? null);
         $teamId = $data['team_id'] ?? $_GET['team_id'] ?? null;
 
         if (!$groupId || !$teamId) {
@@ -196,13 +186,13 @@ if ($method === 'POST') {
 
     // clear tournament groups or delete single group (POST fallback)
     if (isset($data['action']) && ($data['action'] === 'clear' || $data['action'] === 'delete')) {
-        if (!empty($data['tournament_id']) && $data['action'] === 'clear') {
+        if ($data['action'] === 'clear') {
             $stmt = $pdo->prepare("DELETE FROM groups WHERE tournament_id = ?");
-            $stmt->execute([(int)$data['tournament_id']]);
+            $stmt->execute([requireTournament($actor, $data['tournament_id'] ?? null)]);
             sendResponse('success', 'All groups cleared for tournament');
         }
 
-        $id = $data['id'] ?? $_GET['id'] ?? null;
+        $id = requireResource($pdo, $actor, 'group', $data['id'] ?? $_GET['id'] ?? null);
         if (!$id) {
             sendResponse('error', 'Group ID or tournament_id required', null, 400);
         }
@@ -214,7 +204,7 @@ if ($method === 'POST') {
 
     // batch save groups generated from frontend DSU
     if (isset($data['groups']) && is_array($data['groups'])) {
-        $tournamentId = $data['tournament_id'] ?? null;
+        $tournamentId = requireTournament($actor, $data['tournament_id'] ?? null);
         $replaceExisting = $data['replace'] ?? true;
 
         if (!$tournamentId) {
@@ -256,53 +246,44 @@ if ($method === 'POST') {
             }
         }
 
-        try {
-            $pdo->beginTransaction();
-
-            // clear old groups if replacing
-            if ($replaceExisting) {
-                $delGroups = $pdo->prepare("DELETE FROM groups WHERE tournament_id = ?");
-                $delGroups->execute([$tournamentId]);
-            }
-
-            $insertGroup = $pdo->prepare("INSERT INTO groups (tournament_id, group_name) VALUES (?, ?)");
-            $insertMember = $pdo->prepare("INSERT INTO group_members (tournament_id, group_id, team_id) VALUES (?, ?, ?)");
-
-            $savedGroups = [];
-
-            foreach ($data['groups'] as $gIndex => $grp) {
-                $groupName = trim($grp['name'] ?? $grp['group_name'] ?? ('Group ' . ($gIndex + 1)));
-                $teamIds = $grp['team_ids'] ?? $grp['teamIds'] ?? [];
-
-                $insertGroup->execute([$tournamentId, $groupName]);
-                $newGroupId = $pdo->lastInsertId();
-
-                foreach ($teamIds as $tid) {
-                    $insertMember->execute([$tournamentId, $newGroupId, (int)$tid]);
-                }
-
-                $savedGroups[] = [
-                    'id' => (int)$newGroupId,
-                    'tournament_id' => (int)$tournamentId,
-                    'group_name' => $groupName,
-                    'team_ids' => array_map('intval', $teamIds)
-                ];
-            }
-
-            $pdo->commit();
-
-            sendResponse('success', 'Groups saved successfully', [
-                'tournament_id' => (int)$tournamentId,
-                'groups' => $savedGroups
-            ], 201);
-        } catch (Exception $e) {
-            $pdo->rollBack();
-            sendResponse('error', 'Failed to save groups: ' . $e->getMessage(), null, 500);
+        // clear old groups if replacing
+        if ($replaceExisting) {
+            $delGroups = $pdo->prepare("DELETE FROM groups WHERE tournament_id = ?");
+            $delGroups->execute([$tournamentId]);
         }
+
+        $insertGroup = $pdo->prepare("INSERT INTO groups (tournament_id, group_name) VALUES (?, ?)");
+        $insertMember = $pdo->prepare("INSERT INTO group_members (tournament_id, group_id, team_id) VALUES (?, ?, ?)");
+
+        $savedGroups = [];
+
+        foreach ($data['groups'] as $gIndex => $grp) {
+            $groupName = trim($grp['name'] ?? $grp['group_name'] ?? ('Group ' . ($gIndex + 1)));
+            $teamIds = $grp['team_ids'] ?? $grp['teamIds'] ?? [];
+
+            $insertGroup->execute([$tournamentId, $groupName]);
+            $newGroupId = $pdo->lastInsertId();
+
+            foreach ($teamIds as $tid) {
+                $insertMember->execute([$tournamentId, $newGroupId, (int)$tid]);
+            }
+
+            $savedGroups[] = [
+                'id' => (int)$newGroupId,
+                'tournament_id' => (int)$tournamentId,
+                'group_name' => $groupName,
+                'team_ids' => array_map('intval', $teamIds)
+            ];
+        }
+
+        sendResponse('success', 'Groups saved successfully', [
+            'tournament_id' => (int)$tournamentId,
+            'groups' => $savedGroups
+        ], 201);
     }
 
     // single group creation
-    $tournamentId = $data['tournament_id'] ?? null;
+    $tournamentId = requireTournament($actor, $data['tournament_id'] ?? null);
     $groupName = trim($data['group_name'] ?? $data['name'] ?? '');
     $teamIds = $data['team_ids'] ?? $data['teamIds'] ?? [];
 
@@ -337,116 +318,23 @@ if ($method === 'POST') {
         }
     }
 
-    try {
-        $pdo->beginTransaction();
+    $stmt = $pdo->prepare("INSERT INTO groups (tournament_id, group_name) VALUES (?, ?)");
+    $stmt->execute([$tournamentId, $groupName]);
+    $groupId = $pdo->lastInsertId();
 
-        $stmt = $pdo->prepare("INSERT INTO groups (tournament_id, group_name) VALUES (?, ?)");
-        $stmt->execute([$tournamentId, $groupName]);
-        $groupId = $pdo->lastInsertId();
-
-        if (!empty($teamIds) && is_array($teamIds)) {
-            $insertMember = $pdo->prepare("INSERT INTO group_members (tournament_id, group_id, team_id) VALUES (?, ?, ?)");
-            foreach ($teamIds as $tid) {
-                $insertMember->execute([$tournamentId, $groupId, (int)$tid]);
-            }
+    if (!empty($teamIds) && is_array($teamIds)) {
+        $insertMember = $pdo->prepare("INSERT INTO group_members (tournament_id, group_id, team_id) VALUES (?, ?, ?)");
+        foreach ($teamIds as $tid) {
+            $insertMember->execute([$tournamentId, $groupId, (int)$tid]);
         }
-
-        $pdo->commit();
-
-        sendResponse('success', 'Group created', [
-            'id' => (int)$groupId,
-            'tournament_id' => (int)$tournamentId,
-            'group_name' => $groupName,
-            'team_ids' => array_map('intval', $teamIds)
-        ], 201);
-    } catch (Exception $e) {
-        $pdo->rollBack();
-        sendResponse('error', 'Failed to create group: ' . $e->getMessage(), null, 500);
     }
+
+    sendResponse('success', 'Group created', [
+        'id' => (int)$groupId,
+        'tournament_id' => (int)$tournamentId,
+        'group_name' => $groupName,
+        'team_ids' => array_map('intval', $teamIds)
+    ], 201);
 }
 
-// update group name
-if ($method === 'PUT') {
-    $data = json_decode(file_get_contents('php://input'), true) ?? [];
-    $id = $_GET['id'] ?? $data['id'] ?? null;
-    $groupName = trim($data['group_name'] ?? $data['name'] ?? '');
-
-    if (!$id || empty($groupName)) {
-        sendResponse('error', 'Group ID and group_name required', null, 400);
-    }
-
-    $stmt = $pdo->prepare("SELECT * FROM groups WHERE id = ?");
-    $stmt->execute([$id]);
-    $group = $stmt->fetch();
-
-    if (!$group) {
-        sendResponse('error', 'Group not found', null, 404);
-    }
-
-    // avoid duplicate name in same tournament
-    $check = $pdo->prepare("SELECT id FROM groups WHERE tournament_id = ? AND LOWER(group_name) = LOWER(?) AND id <> ?");
-    $check->execute([$group['tournament_id'], $groupName, $id]);
-    if ($check->fetch()) {
-        sendResponse('error', 'Group name already exists in this tournament', null, 400);
-    }
-
-    $update = $pdo->prepare("UPDATE groups SET group_name = ? WHERE id = ?");
-    $update->execute([$groupName, $id]);
-
-    sendResponse('success', 'Group updated', [
-        'id' => (int)$id,
-        'tournament_id' => (int)$group['tournament_id'],
-        'group_name' => $groupName
-    ]);
-}
-
-// delete group or remove team
-if ($method === 'DELETE') {
-    // remove a single team from group
-    if (isset($_GET['action']) && $_GET['action'] === 'remove_member') {
-        $groupId = $_GET['group_id'] ?? null;
-        $teamId = $_GET['team_id'] ?? null;
-
-        if (!$groupId || !$teamId) {
-            sendResponse('error', 'group_id and team_id required', null, 400);
-        }
-
-        $stmt = $pdo->prepare("DELETE FROM group_members WHERE group_id = ? AND team_id = ?");
-        $stmt->execute([$groupId, $teamId]);
-
-        sendResponse('success', 'Team removed from group');
-    }
-
-    // clear all groups of tournament
-    if (isset($_GET['tournament_id'])) {
-        $tournamentId = (int)$_GET['tournament_id'];
-        $stmt = $pdo->prepare("DELETE FROM groups WHERE tournament_id = ?");
-        $stmt->execute([$tournamentId]);
-
-        sendResponse('success', 'All groups cleared for tournament');
-    }
-
-    // delete one group
-    $id = $_GET['id'] ?? null;
-    if (!$id) {
-        $data = json_decode(file_get_contents('php://input'), true);
-        $id = $data['id'] ?? null;
-    }
-
-    if (!$id) {
-        sendResponse('error', 'Group ID or tournament_id required', null, 400);
-    }
-
-    $stmt = $pdo->prepare("DELETE FROM groups WHERE id = ?");
-    $stmt->execute([$id]);
-
-    sendResponse('success', 'Group deleted');
-}
-
-sendResponse('error', 'Method not allowed', null, 405);
-} catch (Throwable $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
-    }
-    sendResponse('error', 'Server error: ' . $e->getMessage(), null, 500);
-}
+rejectRequest(405, 'Method not allowed.');
