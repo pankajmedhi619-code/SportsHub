@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="136" height="24" viewBox="0 0 136 24" role="img" aria-label="MySQL / MariaDB InnoDB">
+  <rect width="136" height="24" rx="5" fill="#21182B"/>
+  <rect x="74" width="62" height="24" rx="5" fill="#247A4B"/>
+  <rect x="74" width="6" height="24" fill="#247A4B"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">
+    <text x="37" y="16">Database</text>
+    <text x="105" y="16">InnoDB</text>
+  </g>
+</svg>

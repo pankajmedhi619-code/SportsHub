@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="SportsHub banner">
+  <defs>
+    <clipPath id="bannerClip">
+      <rect width="1200" height="300" rx="14"/>
+    </clipPath>
+    <clipPath id="rightPanel">
+      <polygon points="730,0 1200,0 1200,300 615,300"/>
+    </clipPath>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#21182B"/>
+      <stop offset="100%" stop-color="#2D203B"/>
+    </linearGradient>
+    <linearGradient id="panelGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3C2B57"/>
+      <stop offset="100%" stop-color="#2A1E3D"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#bannerClip)">
+    <rect width="1200" height="300" fill="url(#bgGrad)"/>
+
+    <!-- Diagonal violet accent slices echoing frontend/css/home.css -->
+    <polygon points="706,0 718,0 603,300 591,300" fill="#7255C7"/>
+    <polygon points="724,0 730,0 615,300 609,300" fill="#7255C7" opacity="0.45"/>
+
+    <!-- Right geometric playing-surface panel -->
+    <g clip-path="url(#rightPanel)">
+      <rect x="615" y="0" width="585" height="300" fill="url(#panelGrad)"/>
+      <g fill="none" stroke="#DED5F1" stroke-width="1.6" opacity="0.24" transform="translate(760, 26)">
+        <rect x="0" y="0" width="380" height="248" rx="4"/>
+        <line x1="190" y1="0" x2="190" y2="248"/>
+        <circle cx="190" cy="124" r="46"/>
+        <circle cx="190" cy="124" r="4" fill="#DED5F1"/>
+        <rect x="0" y="54" width="60" height="140"/>
+        <rect x="0" y="92" width="22" height="64"/>
+        <rect x="320" y="54" width="60" height="140"/>
+        <rect x="358" y="92" width="22" height="64"/>
+        <path d="M60 94 Q88 124 60 154"/>
+        <path d="M320 94 Q292 124 320 154"/>
+      </g>
+      <circle cx="1095" cy="60" r="90" fill="#7255C7" opacity="0.18"/>
+      <circle cx="770" cy="270" r="70" fill="#DED5F1" opacity="0.06"/>
+    </g>
+
+    <!-- Brand mark matching frontend/assets/brand.svg -->
+    <g transform="translate(64, 58)">
+      <rect width="54" height="54" rx="12" fill="#342A3E" stroke="#7255C7" stroke-width="1.5"/>
+      <g transform="translate(9, 11) scale(0.9)">
+        <path fill="#DED5F1" d="M39 2H17Q12 2 9 6L3 15l10 2 5-7h15z"/>
+        <path fill="#7255C7" d="M1 34h22q5 0 8-4l6-9-10-2-5 7H7z"/>
+        <path fill="#FFFFFF" d="m9 6-6 9q-2 3 2 4l18 4q10 2 8 7l6-9q2-3-2-4l-18-4Q7 11 9 6Z"/>
+      </g>
+    </g>
+
+    <!-- Eyebrow label -->
+    <text x="134" y="91" fill="#DED5F1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="600" letter-spacing="2">TOURNAMENT OPERATIONS PLATFORM</text>
+
+    <!-- Main Title -->
+    <text x="64" y="176" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="60" font-weight="700" letter-spacing="-2.4">SportsHub</text>
+
+    <!-- Subtitle -->
+    <text x="64" y="214" fill="#DED5F1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="19" font-weight="400">Public fixtures, live standings and a role-based organizer workspace.</text>
+
+    <!-- Minimal metadata tags -->
+    <g transform="translate(64, 238)" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600">
+      <rect width="84" height="28" rx="14" fill="#342A3E" stroke="#7255C7" stroke-opacity="0.7"/>
+      <text x="42" y="18" text-anchor="middle" fill="#FFFFFF">PHP 8.1+</text>
+
+      <g transform="translate(94, 0)">
+        <rect width="128" height="28" rx="14" fill="#342A3E" stroke="#7255C7" stroke-opacity="0.7"/>
+        <text x="64" y="18" text-anchor="middle" fill="#FFFFFF">MySQL / MariaDB</text>
+      </g>
+
+      <g transform="translate(232, 0)">
+        <rect width="98" height="28" rx="14" fill="#342A3E" stroke="#7255C7" stroke-opacity="0.7"/>
+        <text x="49" y="18" text-anchor="middle" fill="#FFFFFF">Vanilla JS</text>
+      </g>
+
+      <g transform="translate(340, 0)">
+        <rect width="110" height="28" rx="14" fill="#342A3E" stroke="#7255C7" stroke-opacity="0.7"/>
+        <text x="55" y="18" text-anchor="middle" fill="#FFFFFF">DSU Grouping</text>
+      </g>
+    </g>
+  </g>
+</svg>

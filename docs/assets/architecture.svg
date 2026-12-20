@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-label="SportsHub production architecture diagram">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7255C7"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#898293"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="440" rx="14" fill="#F5F2F8" stroke="#E8E2ED" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="40" y="42" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="18" font-weight="700">Production Request and Data Architecture</text>
+  <text x="40" y="64" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13">Same-origin deployment separating public read routes from CSRF-protected, transactional writes.</text>
+
+  <!-- Column 1: Clients -->
+  <g transform="translate(40, 96)">
+    <rect width="210" height="106" rx="10" fill="#FFFFFF" stroke="#DED5F1" stroke-width="1.5"/>
+    <rect width="210" height="6" rx="3" fill="#4169A9"/>
+    <text x="18" y="34" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="700">Public Visitors</text>
+    <text x="18" y="56" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12">frontend/index.html</text>
+    <text x="18" y="76" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">Search, fixtures, results,</text>
+    <text x="18" y="92" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">groups and standings (GET)</text>
+  </g>
+
+  <g transform="translate(40, 224)">
+    <rect width="210" height="114" rx="10" fill="#FFFFFF" stroke="#DED5F1" stroke-width="1.5"/>
+    <rect width="210" height="6" rx="3" fill="#7255C7"/>
+    <text x="18" y="34" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="700">Organizers &amp; Admins</text>
+    <text x="18" y="56" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12">dashboard, teams, groups,</text>
+    <text x="18" y="72" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12">matches, results, admin</text>
+    <text x="18" y="96" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">HttpOnly cookie + X-CSRF-Token</text>
+  </g>
+
+  <!-- Column 2: Edge / Apache -->
+  <g transform="translate(306, 96)">
+    <rect width="206" height="242" rx="10" fill="#21182B"/>
+    <text x="18" y="36" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="700">Apache 2.4 Edge</text>
+    <text x="18" y="55" fill="#DED5F1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">.htaccess &amp; HTTPS Proxy</text>
+    <line x1="18" y1="70" x2="188" y2="70" stroke="#4D3D61" stroke-width="1"/>
+    <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11.5" fill="#DED5F1">
+      <text x="18" y="96">- Options -Indexes</text>
+      <text x="18" y="118">- Deny dotfiles, .sql, .env</text>
+      <text x="18" y="140">- Block config*.php</text>
+      <text x="18" y="162">- Block database/ docs/ tests/</text>
+      <text x="18" y="184">- CSP: default-src 'self'</text>
+      <text x="18" y="206">- nosniff &amp; same-origin</text>
+      <text x="18" y="226">- frame-ancestors 'none'</text>
+    </g>
+  </g>
+
+  <!-- Column 3: PHP API -->
+  <g transform="translate(568, 96)">
+    <rect width="286" height="242" rx="10" fill="#FFFFFF" stroke="#7255C7" stroke-width="1.5"/>
+    <rect width="286" height="36" rx="10" fill="#7255C7"/>
+    <rect y="22" width="286" height="14" fill="#7255C7"/>
+    <text x="18" y="24" fill="#FFFFFF" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="700">PHP 8.1+ JSON API (backend/php/)</text>
+
+    <g transform="translate(16, 52)">
+      <rect width="254" height="54" rx="7" fill="#F5F2F8" stroke="#E8E2ED"/>
+      <text x="12" y="22" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700">Auth &amp; Guard Layer</text>
+      <text x="12" y="40" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">auth.php · access.php · accounts.php</text>
+    </g>
+
+    <g transform="translate(16, 118)">
+      <rect width="254" height="54" rx="7" fill="#F5F2F8" stroke="#E8E2ED"/>
+      <text x="12" y="22" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700">Sports Endpoints (Transactional)</text>
+      <text x="12" y="40" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">tournaments · teams · groups · matches · results</text>
+    </g>
+
+    <g transform="translate(16, 184)">
+      <rect width="254" height="44" rx="7" fill="#F5F2F8" stroke="#E8E2ED"/>
+      <text x="12" y="20" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700">Admin &amp; Audit</text>
+      <text x="12" y="35" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">admin.php · history.php · update-team.php</text>
+    </g>
+  </g>
+
+  <!-- Column 4: Database -->
+  <g transform="translate(910, 96)">
+    <rect width="250" height="242" rx="10" fill="#FFFFFF" stroke="#DED5F1" stroke-width="1.5"/>
+    <rect width="250" height="6" rx="3" fill="#247A4B"/>
+    <text x="18" y="34" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="14" font-weight="700">MySQL / MariaDB</text>
+    <text x="18" y="53" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">InnoDB · PDO Prepared Statements</text>
+
+    <text x="18" y="84" fill="#7255C7" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">CORE TABLES (7)</text>
+    <text x="18" y="103" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">tournaments · teams</text>
+    <text x="18" y="121" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">tournament_teams · groups</text>
+    <text x="18" y="139" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">group_members · matches · results</text>
+
+    <line x1="18" y1="157" x2="232" y2="157" stroke="#E8E2ED"/>
+
+    <text x="18" y="179" fill="#247A4B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="0.8">ACCESS &amp; AUDIT TABLES (5)</text>
+    <text x="18" y="198" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">users · tournament_organizers</text>
+    <text x="18" y="216" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">team_owners · score_history</text>
+    <text x="18" y="232" fill="#342A3E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5">auth_attempts</text>
+  </g>
+
+  <!-- Bottom strip: Client DSU & CLI Setup -->
+  <g transform="translate(40, 362)">
+    <rect width="472" height="52" rx="8" fill="#FFFFFF" stroke="#E8E2ED" stroke-width="1.2"/>
+    <text x="18" y="23" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700">Client-Side Grouping Engine</text>
+    <text x="18" y="40" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">frontend/js/dsu.js + groups.js (Path compression &amp; union by size)</text>
+  </g>
+
+  <g transform="translate(568, 362)">
+    <rect width="592" height="52" rx="8" fill="#FFFFFF" stroke="#E8E2ED" stroke-width="1.2"/>
+    <text x="18" y="23" fill="#21182B" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="700">CLI-Only Bootstrap &amp; Migration</text>
+    <text x="18" y="40" fill="#635B6E" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11">php backend/php/setup.php (--migrate-only or initial admin prompt; returns HTTP 404 on web)</text>
+  </g>
+
+  <!-- Connectors -->
+  <line x1="250" y1="149" x2="300" y2="149" stroke="#7255C7" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="250" y1="281" x2="300" y2="281" stroke="#7255C7" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="512" y1="217" x2="562" y2="217" stroke="#7255C7" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="854" y1="217" x2="904" y2="217" stroke="#7255C7" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1035" y1="362" x2="1035" y2="344" stroke="#898293" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowMuted)"/>
+  <line x1="145" y1="362" x2="145" y2="344" stroke="#898293" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrowMuted)"/>
+</svg>

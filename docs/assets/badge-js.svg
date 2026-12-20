@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="124" height="24" viewBox="0 0 124 24" role="img" aria-label="Frontend Vanilla JS">
+  <rect width="124" height="24" rx="5" fill="#21182B"/>
+  <rect x="64" width="60" height="24" rx="5" fill="#4169A9"/>
+  <rect x="64" width="6" height="24" fill="#4169A9"/>
+  <g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" fill="#FFFFFF" text-anchor="middle">
+    <text x="32" y="16">Frontend</text>
+    <text x="94" y="16">Vanilla JS</text>
+  </g>
+</svg>
