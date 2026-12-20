@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Organizer login · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/public.css">
+</head>
+<body class="public login">
+    <main>
+        <a class="site-brand" href="index.html"><img src="assets/brand.svg" width="36" height="36" alt="">SportsHub</a>
+        <section class="card">
+            <h1 id="formTitle">Organizer login</h1>
+            <p id="intro">Sign in to manage your tournaments.</p>
+            <form id="credentials" method="post">
+                <label id="nameField" hidden>Full name<input name="name" autocomplete="name" maxlength="80"></label>
+                <label>Email address<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+                <label>Password<input type="password" name="password" autocomplete="current-password" maxlength="72" required>
+                    <small id="hint" hidden>Use at least 12 characters, up to 72 bytes.</small>
+                </label>
+                <p id="feedback" role="status"></p>
+                <button class="btn primary" type="submit" disabled>Sign in</button>
+            </form>
+            <a id="switch" href="?register" class="link">Request an organizer account</a>
+        </section>
+        <a class="link" href="index.html?view=directory">Back to public tournaments</a>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

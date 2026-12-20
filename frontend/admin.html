@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Users &amp; access · SportsHub</title>
+    <link rel="icon" href="assets/brand.svg">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body hidden data-workspace data-page="admin">
+    <main id="main" tabindex="-1">
+        <header class="page-head">
+            <div>
+                <h1>Users &amp; access</h1>
+                <p>Approve organizers and choose which tournaments they can manage.</p>
+            </div>
+        </header>
+        <div id="notice" role="alert" hidden></div>
+        <section class="card">
+            <div class="toolbar">
+                <label class="search"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#search"/></svg><input id="search" type="search" placeholder="Search name or email…" aria-label="Search accounts"></label>
+                <select id="filterStatus" aria-label="Filter by account status">
+                    <option value="">All accounts</option><option value="pending">Pending</option>
+                    <option value="active">Active</option><option value="suspended">Suspended</option>
+                </select>
+            </div>
+            <table class="records">
+                <thead><tr><th scope="col">Account</th><th scope="col">Status</th><th scope="col">Tournaments</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="accounts"><tr><td colspan="4"><div class="loading" role="status">Loading accounts…</div></td></tr></tbody>
+            </table>
+            <div id="pager" class="pager" hidden></div>
+        </section>
+    </main>
+    <script src="js/api.js"></script>
+    <script src="js/workspace.js"></script>
+</body>
+</html>
