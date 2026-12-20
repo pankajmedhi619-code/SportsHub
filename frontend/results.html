@@ -8,14 +8,14 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="results">
+<body hidden data-workspace data-page="results">
     <main id="main" tabindex="-1">
         <header class="page-head">
-            <div>
-                <h1>Results</h1>
-                <p>Record scores and review tournament standings.</p>
+            <h1>Results</h1>
+            <div class="result-tools">
+                <button class="btn" id="scoreHistory"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#history"/></svg>Score history</button>
+                <select id="tournamentSelect" aria-label="Tournament" required disabled><option>Loading tournaments…</option></select>
             </div>
-            <select id="tournamentSelect" aria-label="Tournament" required disabled><option>Loading tournaments…</option></select>
         </header>
         <div id="notice" role="alert" hidden></div>
         <div class="results-layout">
@@ -35,7 +35,6 @@
         </div>
     </main>
     <script src="js/api.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/results.js"></script>
+    <script src="js/workspace.js"></script>
 </body>
 </html>

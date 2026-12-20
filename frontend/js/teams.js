@@ -6,15 +6,6 @@
     const tournament = $("filterTournament");
     let tournaments = [], teams = [], current = 0;
 
-    // The original API client exposes registration and deletion only.
-    async function updateTeam(team) {
-        const response = await fetch("../backend/php/update-team.php", {
-            method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
-            body:JSON.stringify(team)
-        });
-        const result = await response.json();
-        if (!response.ok || result.status !== "success") throw Error(result.message || "Unable to update team.");
-    }
     function render(index = 0) {
         current = index;
         const q = $("search").value.trim().toLowerCase();
@@ -30,10 +21,10 @@
             <td><div class="entity">${avatar(t)}<strong>${esc(t.name)}</strong></div></td>
             <td data-label="Sport">${esc(t.sport)}</td>
             <td data-label="Registered">${date(t.created_at)}</td>
-            <td><div class="actions">
+            <td>${t.editable === false ? '<span class="badge" title="This team also plays in a tournament managed by another organizer.">Shared · Read only</span>' : `<div class="actions">
                 ${tournaments.length ? action("enroll","Enroll " + t.name,t.id,"user-round-plus") : ""}
                 ${action("pencil","Edit " + t.name,t.id)}${action("trash-2","Delete " + t.name,t.id)}
-            </div></td></tr>`).join("");
+            </div>`}</td></tr>`).join("");
     }
     const reload = loader(list, () => API.getTeams(tournament.value), data => {
         teams = data;
@@ -53,7 +44,7 @@
                     throw Error("A team with that name already exists.");
                 }
                 if (team) {
-                    await updateTeam({id:team.id,name,sport});
+                    await API.updateTeam({id:team.id,name,sport});
                     if ($("search").value) $("search").value = "";
                 } else {
                     const id = $("tournamentSelect").value;

@@ -10,19 +10,7 @@
             $("standings").innerHTML = empty("medal","No scores yet","Record a result to see team records.");
             return;
         }
-        const stats = new Map(players.map(t => [t.id,{...t,w:0,d:0,l:0}]));
-        for (const r of completed) {
-            const first = stats.get(r.team1_id), second = stats.get(r.team2_id);
-            if (!first || !second) continue;
-            if (r.outcome === "draw") { first.d++; second.d++; }
-            else if (r.outcome === "team1_win") { first.w++; second.l++; }
-            else { second.w++; first.l++; }
-        }
-        const rows = [...stats.values()].sort((a,b) => b.w-a.w || b.d-a.d || a.name.localeCompare(b.name));
-        $("standings").innerHTML = `<table><thead><tr><th>Team</th><th title="Played">P</th><th title="Won">W</th><th title="Drawn">D</th><th title="Lost">L</th></tr></thead>
-            <tbody>${rows.map(t => `<tr><td><div class="entity">${avatar(t)}<strong>${esc(t.name)}</strong></div></td>
-                <td>${t.w+t.d+t.l}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td></tr>`).join("")}</tbody></table>
-            <p>Sorted by wins, then draws.</p>`;
+        $("standings").innerHTML = Hub.standingsTable(players,completed);
     }
     function render(index = 0) {
         current = index;
@@ -122,4 +110,42 @@
             edit(match);
         }
     },$("resultList"));
+})();
+
+(() => {
+    const { $, esc, date, time, modal, empty } = Hub;
+    $("scoreHistory").onclick = () => {
+        const dialog = modal("Score history", `<div class="modal-content">
+            <p>Recent score changes across your tournaments</p>
+            <div class="history-list"></div>
+            <button class="link">Load earlier changes</button>
+        </div>`);
+        const list = dialog.querySelector(".history-list");
+        const more = dialog.querySelector(".link");
+        let before;
+        more.onclick = async () => {
+            more.disabled = true;
+            more.textContent = "Loading…";
+            try {
+                const data = await API.scoreHistory(before);
+                if (!data.items.length && !before) list.innerHTML = empty("history","No changes recorded yet");
+                for (const row of data.items) {
+                    const previous = row.previous_team1_score === null ? "First score" :
+                        `${row.previous_team1_score}–${row.previous_team2_score}`;
+                    list.insertAdjacentHTML("beforeend", `<article>
+                        <small>${esc(row.tournament_name)} · Match #${row.match_id}</small>
+                        <strong>${esc(row.team1_name)} vs ${esc(row.team2_name)}</strong>
+                        <div>${previous} → <strong>${row.team1_score}–${row.team2_score}</strong></div>
+                        <small>${esc(row.changed_by)} · ${date(row.changed_at)} · ${time(row.changed_at)}</small>
+                    </article>`);
+                    before = row.id;
+                }
+                more.hidden = !data.more;
+                more.textContent = "Load earlier changes";
+            } catch (error) {
+                more.textContent = "Could not load history. Retry";
+            } finally { more.disabled = false; }
+        };
+        more.click();
+    };
 })();

@@ -2,7 +2,7 @@ const Tournaments = (() => {
     "use strict";
     const { $, page, params, esc, icon, formats, link, sportTile, status, action, empty, noTournaments,
         fill, loader, sportOptions, options, paginate, date, modal, form, confirm } = Hub;
-    const dashboard = page === "index";
+    const dashboard = page === "dashboard";
     const list = $("tournamentList");
     let tournaments = [];
     let reload;

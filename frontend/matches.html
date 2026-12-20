@@ -8,13 +8,10 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="matches">
+<body hidden data-workspace data-page="matches">
     <main id="main" tabindex="-1">
         <header class="page-head">
-            <div>
-                <h1>Matches</h1>
-                <p>Schedule fixtures and track match progress.</p>
-            </div>
+            <h1>Matches</h1>
             <button id="newMatch" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>Schedule match</button>
         </header>
         <div id="notice" role="alert" hidden></div>
@@ -32,7 +29,6 @@
         </section>
     </main>
     <script src="js/api.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/matches.js"></script>
+    <script src="js/workspace.js"></script>
 </body>
 </html>

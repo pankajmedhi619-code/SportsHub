@@ -42,7 +42,7 @@
             return;
         }
         container.innerHTML = groups.map(g => `<article class="card group-card">
-            <div class="card-head"><span class="group-mark">${icon("layers-3")}</span>
+            <div class="card-head">
                 <h3>${esc(g.group_name)}</h3><span class="badge">${count(g.teams.length,"team")}</span>
             </div>
             <ul>${g.teams.map((t,i) => `<li><span class="rank">${String(i+1).padStart(2,"0")}</span>

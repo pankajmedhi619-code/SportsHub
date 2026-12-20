@@ -8,13 +8,10 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="groups">
+<body hidden data-workspace data-page="groups">
     <main id="main" tabindex="-1">
         <header class="page-head">
-            <div>
-                <h1>Groups</h1>
-                <p>Organize enrolled teams into balanced groups.</p>
-            </div>
+            <h1>Groups</h1>
             <a class="btn" id="manageTeams" href="teams.html"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#users-round"/></svg>Manage teams</a>
         </header>
         <div id="notice" role="alert" hidden></div>
@@ -47,9 +44,6 @@
         <div id="groupsContainer" class="groups-grid"><div class="loading" role="status">Loading…</div></div>
     </main>
     <script src="js/api.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/dsu.js"></script>
-    <script src="js/groups.js"></script>
-    <script src="js/group-page.js"></script>
+    <script src="js/workspace.js"></script>
 </body>
 </html>

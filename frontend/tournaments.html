@@ -8,13 +8,10 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/inter.woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-<body data-page="tournaments">
+<body hidden data-workspace data-page="tournaments">
     <main id="main" tabindex="-1">
         <header class="page-head">
-            <div>
-                <h1>Tournaments</h1>
-                <p>Manage competitions, formats and tournament progress.</p>
-            </div>
+            <h1>Tournaments</h1>
             <button id="newTournament" class="btn primary" type="button"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#plus"/></svg>New tournament</button>
         </header>
         <div id="notice" role="alert" hidden></div>
@@ -32,7 +29,6 @@
         </section>
     </main>
     <script src="js/api.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/tournaments.js"></script>
+    <script src="js/workspace.js"></script>
 </body>
 </html>
